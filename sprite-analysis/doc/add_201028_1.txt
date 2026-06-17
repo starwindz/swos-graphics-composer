@@ -1,0 +1,64 @@
+
+procedure TfrmMain.filePLListClick(Sender: TObject);
+ ...
+ 
+  // preview layer
+  pls := gPitchLayerSetup[pitchNo, idx0];
+  if pos('adboards-', pls.subFolder) = 0 then begin
+    fn := gCurDir + '\engine\component\' + gCurrentPitchLayerSetup.folder + '\' + gCurrentPitchLayerSetup.subFolder + '\' +
+          gCurrentPitchLayerSetup.subFolder + '-' + filePLList.Items[idx] + '.bmp';
+    bmp := TBitmap.Create;
+    bmp.LoadFromFile(fn);
+    if bmp.Width = 672 then begin
+      imgLayerPreview.Bitmap.Assign(bmp);
+    end
+    else begin
+      gPitchEncoder.clear;
+      gPitchEncoder.render(idx0, pls);
+      imgLayerPreview.Bitmap.Assign(gPitchEncoder.bmpRender);
+    end;
+    imgLayerPreview.Scale := getScaleFactorFromCombobox(cmbPreviewLayerScaleFactor);
+    bmp.Free;
+  end
+  else begin
+    bmp := TBitmap.Create;
+    bmp2 := TBitmap.Create;
+    for i := 6 to 13 do begin
+      pls := gPitchLayerSetup[pitchNo, i];
+      fn := gCurDir + '\engine\component\' + pls.folder + '\' + pls.subFolder + '\' +
+            pls.subFolder + '-' + pls.selectFile + '.bmp';
+      if i = 6 then begin
+        bmp.LoadFromFile(fn);
+      end
+      else begin
+        bmp2.LoadFromFile(fn);
+        TransparentBlt(bmp.Canvas.Handle, 0, 0, 672, 880, bmp2.Canvas.Handle, 0, 0, 672, 880, RGB(112, 144, 0)); 
+      end; 
+    end;
+    imgLayerPreview.Bitmap.Assign(bmp);
+    imgLayerPreview.Scale := getScaleFactorFromCombobox(cmbPreviewLayerScaleFactor);
+    bmp.Free;
+    bmp2.Free; 
+  end;
+...
+
+procedure TfrmMain.backupAdboards;
+begin
+  (*
+  gAdboardsSelectorOnPitch.setup(
+    0, cmbPreviewPitchScaleFactor,
+    imgPitchPreview, shpPitchPreview,
+    timPitchPreview, cmbPitchNo.ItemIndex
+  );
+  *)
+end; 
+
+procedure TAdboardEncoder.randomizeAdboardsSub(pls: TPitchLayerSetup;
+  idx: integer; chk: boolean);
+...
+      setup(pls);
+      load;
+      makeRandom;
+      //frmMain.restoreAdboards(idx);
+...
+end;

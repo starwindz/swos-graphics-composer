@@ -1,0 +1,5 @@
+{TODO 5 : Carling의 new pitches에 대한 component를 공유받아 new image editor에 component를 추가시키고 pitches를 rebuild함}
+{TODO 5 :
+Automatic adjust color 기능을 항상 off시키고, 필요한 경우에만 직접적인 명령을 통해 실행시키도록 함
+ (기껏 수정해 놓은 shadow color가 자동으로 원복되는 문제 해결 필요)
+ (수정된 version을 release할 필요가 있음)}

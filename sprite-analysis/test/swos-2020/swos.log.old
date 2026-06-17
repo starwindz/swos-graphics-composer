@@ -1,0 +1,82 @@
+[2020-09-20 10:51:49.085] [INFO] Log started
+[2020-09-20 10:51:49.085] [INFO] SWOS port compiled at Aug 14 2020, 21:23:55
+[2020-09-20 10:51:49.100] [INFO] Crash reporter installed OK
+[2020-09-20 10:51:49.100] [INFO] Loading options
+[2020-09-20 10:51:49.102] [INFO] Controls set to: keyboard 1 (player 1), keyboard 2 (player 2)
+[2020-09-20 10:51:49.407] [INFO] Creating 960x538 window, flags: 36
+[2020-09-20 10:51:49.580] [INFO] Successfully switched into standard windowed mode
+[2020-09-20 10:51:50.031] [INFO] Player 1 keys: up: 0x48 (UP ARROW), down: 0x50 (DOWN ARROW), left: 0x4b (LEFT ARROW), right: 0x4d (RIGHT ARROW), fire: 0x1d (CONTROL), bench: 0x36 (RIGHT SHIFT)
+[2020-09-20 10:51:50.031] [INFO] Player 2 keys: up: 0x11 (W), down: 0x1f (W), left: 0x1e (W), right: 0x20 (W), fire: 0x2a (LEFT SHIFT), bench: 0x29 (W)
+[2020-09-20 10:51:50.035] [INFO] Setting up base and extended memory pointers
+[2020-09-20 10:51:50.701] [INFO] Audio initialized at 44100kHz, format: 32784, number of channels: 2
+[2020-09-20 10:51:50.715] [INFO] Loading title and menu music
+[2020-09-20 10:51:50.718] [INFO] Loading `fill.256' [64,768 bytes]
+[2020-09-20 10:51:50.722] [INFO] Loading `000.256' [64,768 bytes]
+[2020-09-20 10:51:50.724] [INFO] Loading `sprite.dat' [5,340 bytes]
+[2020-09-20 10:51:50.726] [INFO] Loading `charset.dat' [52,656 bytes]
+[2020-09-20 10:51:50.726] [INFO] Fixing up initial charset
+[2020-09-20 10:51:50.726] [INFO] Career Crash Fix#1: isTeamFix = 1
+[2020-09-20 10:51:50.726] [INFO] Career Crash Fix#2: isMonthFix = 1
+[2020-09-20 10:51:50.726] [INFO] Career Crash Fix#3: isEachMatchFix = 1
+[2020-09-20 10:51:50.726] [INFO] Career Crash Fix#4: isGreekFix = 1
+[2020-09-20 10:51:50.780] [INFO] Fix#4. GreekFix: greek_league.BMonth = September, EMonth = August.
+[2020-09-20 10:51:50.780] [INFO] Fix#4. GreekFix: greek_cup.BMonth = September, EMonth = June.
+[2020-09-20 10:51:50.950] [INFO] Total number of teams for career is 1440.
+[2020-09-20 10:51:50.960] [INFO] Going to main menu
+[2020-09-20 10:51:50.960] [INFO] Initializing main menu
+[2020-09-20 10:51:50.961] [INFO] Playing title music "title.mp3"
+[2020-09-20 10:51:51.046] [INFO] Loading `fill.256' [64,768 bytes]
+[2020-09-20 10:51:51.046] [INFO] Loading `000.256' [64,768 bytes]
+[2020-09-20 10:51:52.132] [INFO] Showing menu 0x55e3036 [FRIENDLY], previous menu is 0xf6cb48
+[2020-09-20 10:51:52.405] [INFO] Showing menu 0x55e7915 [CHOOSE TEAMS], previous menu is 0x55e3036
+[2020-09-20 10:51:52.534] [INFO] Menu 0x55e7915 finished, restoring menu 0x55e3036
+[2020-09-20 10:51:52.534] [INFO] Showing menu 0x55e79e7 [CHOOSE TEAMS], previous menu is 0x55e3036
+[2020-09-20 10:51:52.664] [INFO] Menu 0x55e79e7 finished, restoring menu 0x55e3036
+[2020-09-20 10:51:52.664] [INFO] Showing menu 0x55e79e7 [CHOOSE TEAMS], previous menu is 0x55e3036
+[2020-09-20 10:51:52.833] [INFO] Menu 0x55e79e7 finished, restoring menu 0x55e3036
+[2020-09-20 10:51:52.833] [INFO] Showing menu 0x55e79e7 [CHOOSE TEAMS], previous menu is 0x55e3036
+[2020-09-20 10:51:52.972] [INFO] Menu 0x55e79e7 finished, restoring menu 0x55e3036
+[2020-09-20 10:51:52.973] [INFO] Loading `data/team.014' [31,466 bytes]
+[2020-09-20 10:51:52.973] [INFO] Showing menu 0x55e8105 [CHOOSE TEAMS], previous menu is 0x55e3036
+[2020-09-20 10:51:53.680] [INFO] Playing menu music "menu.mp3"
+[2020-09-20 10:51:54.732] [INFO] Menu 0x55e8105 finished, restoring menu 0x55e3036
+[2020-09-20 10:51:54.827] [INFO] Showing menu 0x55e4edc [CHOOSE TEAMS], previous menu is 0x55e3036
+[2020-09-20 10:51:54.928] [INFO] Player 1 using controls keyboard 1
+[2020-09-20 10:51:54.928] [INFO] Menu 0x55e4edc finished, restoring menu 0x55e3036
+[2020-09-20 10:51:54.929] [INFO] Showing menu 0x55ec2a7 [CHOOSE TEAMS], previous menu is 0x55e3036
+[2020-09-20 10:51:54.937] [INFO] Loading `000.256' [64,768 bytes]
+[2020-09-20 10:51:57.102] [INFO] Menu 0x55ec2a7 finished, restoring menu 0x55e3036
+[2020-09-20 10:51:57.102] [INFO] Starting the game...
+[2020-09-20 10:51:57.102] [INFO] Showing menu 0x55ec32b [CHOOSE TEAMS], previous menu is 0x55e3036
+[2020-09-20 10:51:57.103] [INFO] Loading `000.256' [64,768 bytes]
+[2020-09-20 10:51:57.104] [INFO] Loading `000.256' [64,768 bytes]
+[2020-09-20 10:51:59.275] [INFO] Menu 0x55ec32b finished, restoring menu 0x55e3036
+[2020-09-20 10:51:59.279] [INFO] Initializing the game...
+[2020-09-20 10:51:59.283] [INFO] Loading `score.dat' [31,072 bytes]
+[2020-09-20 10:51:59.285] [INFO] Loading `team1.dat' [45,648 bytes]
+[2020-09-20 10:51:59.285] [INFO] Loading `team1.dat' [45,648 bytes]
+[2020-09-20 10:51:59.287] [INFO] Loading `goal1.dat' [16,896 bytes]
+[2020-09-20 10:51:59.287] [INFO] Loading `goal1.dat' [16,896 bytes]
+[2020-09-20 10:51:59.288] [INFO] Loading `bench.dat' [40,112 bytes]
+[2020-09-20 10:51:59.417] [INFO] Loading `pal.256' [64,768 bytes]
+[2020-09-20 10:51:59.417] [INFO] Loading pitch file 0
+[2020-09-20 10:51:59.430] [INFO] Loading `pitch1.blk' [225,536 bytes]
+[2020-09-20 10:51:59.433] [INFO] Fading out music...
+[2020-09-20 10:51:59.433] [INFO] Loading sound effects...
+[2020-09-20 10:51:59.446] [INFO] Loading `audio\fx\BGCRD3L.RAW' [59,682 bytes]
+[2020-09-20 10:51:59.460] [INFO] Loading `audio\fx\BOUNCEX.RAW' [2,633 bytes]
+[2020-09-20 10:51:59.477] [INFO] Loading `audio\fx\HOMEGOAL.RAW' [283,682 bytes]
+[2020-09-20 10:51:59.489] [INFO] Loading `audio\fx\KICKX.RAW' [4,676 bytes]
+[2020-09-20 10:51:59.505] [INFO] Loading `audio\fx\WHISTLE.RAW' [1,080 bytes]
+[2020-09-20 10:51:59.519] [INFO] Loading `audio\fx\missgoal.raw' [69,675 bytes]
+[2020-09-20 10:51:59.535] [INFO] Loading `audio\fx\endgamew.raw' [23,882 bytes]
+[2020-09-20 10:51:59.540] [INFO] Loading `audio\fx\foul.raw' [2,518 bytes]
+[2020-09-20 10:51:59.560] [INFO] Loading `audio\fx\CHANT4L.RAW' [466,479 bytes]
+[2020-09-20 10:51:59.589] [INFO] Loading `audio\fx\CHANT10l.RAW' [434,420 bytes]
+[2020-09-20 10:51:59.604] [INFO] Loading `audio\fx\CHANT8l.RAW' [288,792 bytes]
+[2020-09-20 10:51:59.617] [INFO] Picked intro chant 3 `sfx\fx\COMwhite.RAW'
+[2020-09-20 10:51:59.635] [INFO] Loading `audio\fx\COMwhite.RAW' [526,344 bytes]
+[2020-09-20 10:52:02.974] [INFO] Audio initialized at 22050kHz, format: 32784, number of channels: 2
+[2020-09-20 10:53:21.352] [INFO] Ending music
+[2020-09-20 10:53:21.662] [INFO] Saving options...
+[2020-09-20 10:53:21.663] [INFO] Log ended.

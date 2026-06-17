@@ -1,0 +1,140 @@
+﻿Start collecting information about the crash...
+[taking_screenshot]
+Taking desktop screenshot
+Creating crash dump file...
+[creating_dump]
+Dumping info for module D:\swos\01_dev\00_amiga_mode\02_research\06_sprite_data_analysis\sprite-anlaysis\swos\swos-port-Release.exe
+Dumping info for module C:\Windows\System32\ntdll.dll
+Dumping info for module C:\Windows\System32\kernel32.dll
+Dumping info for module C:\Windows\System32\KERNELBASE.dll
+Dumping info for module C:\Windows\System32\apphelp.dll
+Dumping info for module C:\Windows\System32\AcLayers.dll
+Dumping info for module C:\Windows\System32\msvcrt.dll
+Dumping info for module C:\Windows\System32\user32.dll
+Dumping info for module C:\Windows\System32\win32u.dll
+Dumping info for module C:\Windows\System32\gdi32.dll
+Dumping info for module C:\Windows\System32\gdi32full.dll
+Dumping info for module C:\Windows\System32\msvcp_win.dll
+Dumping info for module C:\Windows\System32\ucrtbase.dll
+Dumping info for module C:\Windows\System32\shell32.dll
+Dumping info for module C:\Windows\System32\shlwapi.dll
+Dumping info for module C:\Windows\System32\oleaut32.dll
+Dumping info for module C:\Windows\System32\combase.dll
+Dumping info for module C:\Windows\System32\rpcrt4.dll
+Dumping info for module C:\Windows\System32\setupapi.dll
+Dumping info for module C:\Windows\System32\cfgmgr32.dll
+Dumping info for module C:\Windows\System32\bcrypt.dll
+Dumping info for module C:\Windows\System32\mpr.dll
+Dumping info for module C:\Windows\System32\sfc.dll
+Dumping info for module C:\Windows\System32\winspool.drv
+Dumping info for module C:\Windows\System32\sfc_os.dll
+Dumping info for module C:\Windows\System32\imm32.dll
+Dumping info for module D:\swos\01_dev\00_amiga_mode\02_research\06_sprite_data_analysis\sprite-anlaysis\swos\SDL2_image.dll
+Dumping info for module D:\swos\01_dev\00_amiga_mode\02_research\06_sprite_data_analysis\sprite-anlaysis\swos\SDL2_mixer.dll
+Dumping info for module C:\Windows\System32\winmm.dll
+Dumping info for module D:\swos\01_dev\00_amiga_mode\02_research\06_sprite_data_analysis\sprite-anlaysis\swos\SDL2.dll
+Dumping info for module C:\Windows\System32\ole32.dll
+Dumping info for module C:\Windows\System32\advapi32.dll
+Dumping info for module C:\Windows\System32\sechost.dll
+Dumping info for module D:\swos\01_dev\00_amiga_mode\02_research\06_sprite_data_analysis\sprite-anlaysis\swos\CrashRpt1403.dll
+Dumping info for module C:\Windows\System32\glu32.dll
+Dumping info for module C:\Windows\System32\opengl32.dll
+Dumping info for module C:\Windows\System32\msvcp140.dll
+Dumping info for module C:\Windows\System32\VCRUNTIME140.dll
+Dumping info for module C:\Windows\System32\version.dll
+Dumping info for module C:\Windows\System32\CRYPTBASE.DLL
+Dumping info for module C:\Windows\System32\bcryptPrimitives.dll
+Dumping info for module C:\Windows\System32\uxtheme.dll
+Dumping info for module C:\Windows\System32\SHCore.dll
+Dumping info for module C:\Windows\System32\kernel.appcore.dll
+Dumping info for module C:\Windows\System32\clbcatq.dll
+Dumping info for module C:\Windows\System32\MMDevAPI.dll
+Dumping info for module C:\Windows\System32\devobj.dll
+Dumping info for module C:\Windows\System32\avrt.dll
+Dumping info for module C:\Windows\System32\dinput8.dll
+Dumping info for module C:\Windows\System32\inputhost.dll
+Dumping info for module C:\Windows\System32\CoreMessaging.dll
+Dumping info for module C:\Windows\System32\WinTypes.dll
+Dumping info for module C:\Windows\System32\CoreUIComponents.dll
+Dumping info for module C:\Windows\System32\propsys.dll
+Dumping info for module C:\Windows\System32\ws2_32.dll
+Dumping info for module C:\Windows\System32\ntmarta.dll
+Dumping info for module C:\Windows\System32\hid.dll
+Dumping info for module C:\Windows\System32\wintrust.dll
+Dumping info for module C:\Windows\System32\crypt32.dll
+Dumping info for module C:\Windows\System32\msasn1.dll
+Dumping info for module C:\Windows\System32\XInput1_4.dll
+Dumping info for module C:\Windows\System32\msctf.dll
+Dumping info for module C:\Windows\System32\IME\IMEKR\imkrtip.dll
+Dumping info for module C:\Windows\System32\IME\SHARED\IMETIP.DLL
+Dumping info for module C:\Windows\System32\oleacc.dll
+Dumping info for module C:\Windows\System32\dui70.dll
+Dumping info for module C:\Windows\System32\textinputframework.dll
+Dumping info for module C:\Windows\System32\IME\IMEKR\imkrapi.dll
+Dumping info for module C:\Windows\System32\policymanager.dll
+Dumping info for module C:\Windows\System32\msvcp110_win.dll
+Dumping info for module C:\Windows\System32\IME\SHARED\IMJKAPI.DLL
+Dumping info for module C:\Windows\System32\d3d9.dll
+Dumping info for module C:\Windows\System32\dwmapi.dll
+Dumping info for module C:\Windows\System32\windows.storage.dll
+Dumping info for module C:\Windows\System32\wldp.dll
+Dumping info for module C:\Windows\System32\igdumdim32.dll
+Dumping info for module C:\Windows\System32\igdusc32.dll
+Dumping info for module C:\Windows\System32\DXCore.dll
+Dumping info for module C:\Windows\System32\mscms.dll
+Dumping info for module C:\Windows\System32\ColorAdapterClient.dll
+Dumping info for module C:\Windows\System32\userenv.dll
+Dumping info for module C:\Windows\System32\icm32.dll
+Dumping info for module C:\Windows\System32\AudioSes.dll
+Dumping info for module C:\Windows\System32\powrprof.dll
+Dumping info for module C:\Windows\System32\umpdc.dll
+Dumping info for module C:\Windows\System32\resourcepolicyclient.dll
+Dumping info for module D:\swos\01_dev\00_amiga_mode\02_research\06_sprite_data_analysis\sprite-anlaysis\swos\libFLAC-8.dll
+Dumping info for module D:\swos\01_dev\00_amiga_mode\02_research\06_sprite_data_analysis\sprite-anlaysis\swos\libogg-0.dll
+Dumping info for module D:\swos\01_dev\00_amiga_mode\02_research\06_sprite_data_analysis\sprite-anlaysis\swos\libvorbisfile-3.dll
+Dumping info for module D:\swos\01_dev\00_amiga_mode\02_research\06_sprite_data_analysis\sprite-anlaysis\swos\libvorbis-0.dll
+Dumping info for module D:\swos\01_dev\00_amiga_mode\02_research\06_sprite_data_analysis\sprite-anlaysis\swos\libmpg123-0.dll
+Dumping info for module D:\swos\01_dev\00_amiga_mode\02_research\06_sprite_data_analysis\sprite-anlaysis\swos\libmodplug-1.dll
+Dumping info for module C:\Windows\System32\winmmbase.dll
+Dumping info for module C:\Windows\System32\wdmaud.drv
+Dumping info for module C:\Windows\System32\ksuser.dll
+Dumping info for module C:\Windows\System32\msacm32.drv
+Dumping info for module C:\Windows\System32\msacm32.dll
+Dumping info for module C:\Windows\System32\midimap.dll
+Dumping info for module C:\Windows\System32\Windows.UI.dll
+Dumping info for module C:\Windows\System32\WindowManagementAPI.dll
+Dumping info for module C:\Windows\System32\twinapi.appcore.dll
+Dumping info for module C:\Windows\System32\wow64cpu.dll
+Dumping info for thread 0x2B34
+Dumping info for thread 0x3A8
+Dumping info for thread 0x3C44
+Dumping info for thread 0x41BC
+Dumping info for thread 0x2B50
+Dumping info for thread 0x28C4
+Dumping info for thread 0x4C0
+Dumping info for thread 0x3D38
+Dumping info for thread 0x42D0
+Dumping info for thread 0x13C
+Dumping info for thread 0x138
+Dumping info for thread 0x4158
+Dumping info for thread 0x3200
+Finished creating dump.
+[copying_files]
+Copying file swos.ini.
+Copying file swos.log.
+Finished copying files.
+[encoding_video]
+Desktop video recording disabled; skipping.
+[confirm_send_report]
+[compressing_files]
+Total file size for compression is 331285 bytes
+Creating ZIP archive file CrashReports\2ff26d2c-e6e7-4f97-8c2c-496f107170a1.zip
+Compressing file crashdump.dmp
+Compressing file crashrpt.xml
+Compressing file screenshot0.png
+Compressing file screenshot1.png
+Compressing file swos.ini
+Compressing file swos.log
+Calculating MD5 hash for file CrashReports\2ff26d2c-e6e7-4f97-8c2c-496f107170a1.zip
+Finished compressing files...OK
+[end_compressing_files]

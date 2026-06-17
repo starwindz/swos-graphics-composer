@@ -1,0 +1,140 @@
+object Form1: TForm1
+  Left = 136
+  Height = 491
+  Top = 90
+  Width = 1145
+  Caption = 'Online Pitch Downloader'
+  ClientHeight = 491
+  ClientWidth = 1145
+  Position = poScreenCenter
+  LCLVersion = '2.0.8.0'
+  object Shape1: TShape
+    Left = 656
+    Height = 216
+    Top = 40
+    Width = 152
+  end
+  object Shape2: TShape
+    Left = 816
+    Height = 216
+    Top = 40
+    Width = 152
+  end
+  object Shape3: TShape
+    Left = 976
+    Height = 216
+    Top = 40
+    Width = 152
+  end
+  object Shape4: TShape
+    Left = 656
+    Height = 216
+    Top = 264
+    Width = 152
+  end
+  object Shape5: TShape
+    Left = 816
+    Height = 216
+    Top = 264
+    Width = 152
+  end
+  object Shape6: TShape
+    Left = 976
+    Height = 216
+    Top = 264
+    Width = 152
+  end
+  object ListView1: TListView
+    Left = 12
+    Height = 411
+    Top = 40
+    Width = 634
+    Checkboxes = True
+    Columns = <    
+      item
+        Caption = 'ID'
+        Width = 100
+      end    
+      item
+        Caption = 'Name'
+        Width = 120
+      end    
+      item
+        Caption = 'Ver.'
+      end    
+      item
+        Caption = 'Author'
+        Width = 90
+      end    
+      item
+        Caption = 'Year'
+      end    
+      item
+        Caption = 'Desc.'
+        Width = 140
+      end    
+      item
+        Caption = 'Download'
+        Width = 70
+      end>
+    GridLines = True
+    Items.LazData = {
+      7500000001000000FFFFFFFFFFFFFFFFFFFFFFFF060000000B00000032303230
+      2D303932362D310D0000004E65772070697463686573203103000000312E3007
+      0000004361726C696E670400000032303135010000002D020000006E6FFFFFFF
+      FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+    }
+    ReadOnly = True
+    RowSelect = True
+    TabOrder = 0
+    ViewStyle = vsReport
+  end
+  object Panel1: TPanel
+    Left = 656
+    Height = 21
+    Top = 16
+    Width = 473
+    Caption = 'Preview'
+    Color = clSilver
+    ParentColor = False
+    TabOrder = 1
+  end
+  object Panel2: TPanel
+    Left = 12
+    Height = 21
+    Top = 16
+    Width = 634
+    Caption = 'List'
+    Color = clSilver
+    ParentColor = False
+    TabOrder = 2
+  end
+  object SpeedButton1: TSpeedButton
+    Left = 20
+    Height = 24
+    Top = 456
+    Width = 72
+    Caption = 'Select all'
+  end
+  object SpeedButton2: TSpeedButton
+    Left = 171
+    Height = 24
+    Top = 456
+    Width = 96
+    Caption = 'Download'
+  end
+  object SpeedButton3: TSpeedButton
+    Left = 502
+    Height = 24
+    Top = 456
+    Width = 144
+    Caption = 'Set to current pitch'
+  end
+  object SpeedButton4: TSpeedButton
+    Left = 95
+    Height = 24
+    Top = 456
+    Width = 72
+    Caption = 'Clear'
+  end
+end

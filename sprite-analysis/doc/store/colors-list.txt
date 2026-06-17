@@ -1,0 +1,42 @@
+*Text
+White 252, 252, 252
+White 2 232, 208, 176
+Gray 152, 152, 152
+Black 0, 0, 0
+
+*Background
+0 Black
+1 Orange
+2 Red
+3 Dark Red
+4 Blue 1
+5 Blue 2
+
+*UpperBorder
+0 None
+1 White 252, 252, 252
+2 Black 0, 0, 0
+3 White 2 232, 208, 176
+4 Gray 152, 152, 152
+5 Blue 0, 0, 252
+6 Red 60, 0, 20 // new
+
+*LowerBorder
+0 None
+1 White 252, 252, 252
+2 Black 0, 0, 0
+3 White 2 232, 208, 176
+4 Gray 152, 152, 152 
+5 Blue 0, 0, 252
+6 Red 60, 0, 20 // new
+
+*ShadowColor
+0 None
+1 Green  60,  88,   0   //  80
+1 Green  72, 108,   0   //  81
+2 Gray   44,  44,  44   //  50
+2 Gray   56,  56,  56   // 181
+3 Blue    0,   0,  52   // 199
+3 Blue    0,   0, 108   // 202
+4 Red    40,  12,   0   // 132
+4 Red    60,   0,  20   // 44

@@ -1,0 +1,84 @@
+1.2.4c
+(2020-06-01)
++ FPS calulation algorithm improved
+  (Amoothed averaging)
+
+
+1.2.4b
+(2020-05-31)
++ Misc. improvement (OpenGL shader)
+
+
+1.2.4a
+(2020-05-31)
++ Minor graphic glitch in OpenGL shader fixed
+
+
+1.2.4
+(2020-05-29)
++ `OpenGL Shader = None` added
++ Blur effect of OpenGL shaders removed
++ Misc. improvement
+
+
+1.2.3c
+(2020-05-20)
++ Fixed a bug about menu background image
+  (If menu background image set to random
+   in the launcher (Advanced tab),
+   the game crashes)
+
+
+1.2.3b
+(2020-05-15)
++ Misc. improvement
+ 
+
+1.2.3a
+(2020-05-13)
++ Some hotkeys bug fixed
+  (in case of `Pixel scaler = None`)
+  
+
+1.2.3
+(2020-05-13)
++ Frame rate performance in case of 
+  `pixel scaler = none` slightly improved	
++ HD menu background image is now available 
+  when pixel scaler is none
++ New hotkey(F12) added to toggle 
+  borderless window
++ Glitch of new scoreboard fixed
+  (When the score gets high > 10, 
+   goals number now do not overlay 
+   new scoreboard's shirt picture)
++ League name changed
+  (Yugoslavia -> Serbia, 
+   Yugoslavian -> Serbian)
+
+
+1.2.2
+(2020-05-08)
++ Fixed issue of Amiga gameplay 
+  (overpowered cpu opposition incl. goalkeepers)
+
+
+1.2.1
+(2020-04-25)
++ Points per win for all leagues is now 3
+  (Slovakia, Slovenia, Bolivia and Brazil)
+
+
+1.2
+(2020-04-21)
+* Amiga + Windows
++ WINTER TRANSFERS 100%
++ DATABASE BUGS FIXED
+
+* Full Windows release
++ AUTO UPDATER (for TEAM DB, LAUNCHER and EXE)
++ DATABASE BROWSER
++ FULL WIDESCREEN HD SUPPORT
++ EASY GUI
++ ADDED PITCH SELECTION
++ NEW PIXEL SCALERS / CRT SHADERS

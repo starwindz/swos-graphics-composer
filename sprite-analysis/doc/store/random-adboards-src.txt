@@ -1,0 +1,86 @@
+procedure TfrmCustomPitchGenerator.GetFilesAndFillCombobox(path : string; msk : string; cb : TsComboBox);
+var
+  SR: TSearchRec;
+begin
+  cb.Clear;
+  if FindFirst(Path + msk, faAnyFile, SR) = 0 then
+  begin
+    repeat
+      if (SR.Attr <> faDirectory) then
+      begin
+        //FileList.Add(SR.Name);
+        //cb.Items.Add( copy(SR.Name, 1, Length(SR.Name) - 4)   );
+        cb.Items.Add( SR.Name );
+      end;
+    until FindNext(SR) <> 0;
+    FindClose(SR);
+  end;
+end;
+
+procedure TfrmSetAdboardStatic.MakeRandomAdboards;
+var
+  j, k, idx : integer;
+  r : integer;
+  fn, itm : string;
+  bmp : TBitmap;
+  ix, iy : integer;
+  x, y : integer;
+  cc : integer;
+  cc_cnt : integer;
+  cc_prev : integer;
+  //itm : string;
+begin
+  Screen.Cursor := crMyHourGlass;
+
+  //for i := 0 to 4 do begin
+    frmCustomPitchGenerator.GetFilesAndFillCombobox(gCurDir + '\engine\input\pitches\adboard\', '*.bmp', cmbAdboardFiles);
+    for j := 0 to 3 do begin
+
+      // Get adboard files for random selection
+      While (True) do begin
+        idx := RandomRange(0, cmbAdboardFiles.Items.Count);
+        if pos('REVOLVING', UpperCase(cmbAdboardFiles.Items[idx])) = 0 then begin
+          if chkRandomOption.Checked = false then begin
+            break;
+          end
+          else begin
+            itm := UpperCase(cmbAdboardFiles.Items[idx]);
+            if (pos('GAMES', itm) > 0) or (pos('COMPANY', itm) > 0) then begin
+              break;
+            end;
+          end;
+        end;
+      end;
+
+      fn := cmbAdboardFiles.Items[idx];
+      gPitchSetup[gCurrentPitchNo].adboards_static[_adboard_dir, j].bmp_file := fn;
+
+      bmp := TBitmap.Create;
+      bmp.LoadFromFile(gCurDir + '\engine\input\pitches\adboard\' + fn);
+
+      cc_cnt := -1;
+      cc_prev := -1;
+      While (True) do begin
+        ix := RandomRange(0, 2);  x := 144 * ix;
+        iy := RandomRange(0, 24); y := 12 * iy;
+
+        for k := 0 to 127 do begin
+          cc := bmp.Canvas.Pixels[x + k, y];
+          if (cc <> cc_prev) then begin
+            inc(cc_cnt);
+            cc_prev := cc;
+          end;
+        end;
+        if cc_cnt <> 0 then break;
+      end;
+
+      bmp.Free;
+
+      gPitchSetup[gCurrentPitchNo].adboards_static[_adboard_dir, j].pos_x := x;
+      gPitchSetup[gCurrentPitchNo].adboards_static[_adboard_dir, j].pos_y := y;
+    end;
+  //end;
+  ShowAdboard;
+
+  Screen.Cursor := crMyDefault;  
+end;
