@@ -4117,62 +4117,31 @@ begin
 end;
 
 procedure TfrmMain.fillSpriteSheetSetup;
-var
-  litm : TListItem;
-  i : integer;
 begin
-  lvwSpriteSheetSetupDefault.Items.BeginUpdate;
-  lvwSpriteSheetSetupDefault.Clear;
-  for i := 0 to gSpriteSheetSetupDefaultCnt - 1 do begin
-    litm := lvwSpriteSheetSetupDefault.Items.add;
-  end;
+  // These list views are virtual (OwnerData = True), so items must not be
+  // added. Only set the row count; the OnData events supply the contents.
+  lvwSpriteSheetSetupDefault.Items.Count := gSpriteSheetSetupDefaultCnt;
   lvwSpriteSheetSetupDefault.Repaint;
-  lvwSpriteSheetSetupDefault.Items.EndUpdate;
 
-  lvwSpriteSheetSetup.Items.BeginUpdate;
-  lvwSpriteSheetSetup.Clear;
-  for i := 0 to gSpriteSheetSetupCnt - 1 do begin
-    litm := lvwSpriteSheetSetup.Items.add;
-  end;
+  lvwSpriteSheetSetup.Items.Count := gSpriteSheetSetupCnt;
   lvwSpriteSheetSetup.Repaint;
-  lvwSpriteSheetSetup.Items.EndUpdate;
 end;
 
 procedure TfrmMain.fillSpriteSheetSetupAmiga;
-var
-  litm : TListItem;
-  i : integer;
 begin
-  lvwSpriteSheetSetupAmiga.Items.BeginUpdate;
-  lvwSpriteSheetSetupAmiga.Clear;
-  for i := 0 to gSpriteSheetSetupCntAmiga - 1 do begin
-    litm := lvwSpriteSheetSetupAmiga.Items.add;
-  end;
+  lvwSpriteSheetSetupAmiga.Items.Count := gSpriteSheetSetupCntAmiga;
   lvwSpriteSheetSetupAmiga.Repaint;
-  lvwSpriteSheetSetupAmiga.Items.EndUpdate;
 end;
 
 procedure TfrmMain.fillPitchLayerSetup;
-var
-  litm : TListItem;
-  i : integer;
 begin
-  lvwPitchLayerSetup.Items.BeginUpdate;
-  lvwPitchLayerSetup.Clear;
-  for i := 0 to gPitchLayerSetupCnt - 1 do begin
-    litm := lvwPitchLayerSetup.Items.add;
-  end;
+  lvwPitchLayerSetup.Items.Count := gPitchLayerSetupCnt;
   lvwPitchLayerSetup.Repaint;
-  lvwPitchLayerSetup.Items.EndUpdate;
 
   // added part
-  lvwPitchLayerSetupVirtual.Items.BeginUpdate;
-  lvwPitchLayerSetupVirtual.Clear;
-  for i := 0 to gPitchLayerSetupCnt - 1 - 7 do begin
-    litm := lvwPitchLayerSetupVirtual.Items.add;
-  end;
+  // the 7 adboard layers are shown as a single row in the virtual list
+  lvwPitchLayerSetupVirtual.Items.Count := gPitchLayerSetupCnt - 7;
   lvwPitchLayerSetupVirtual.Repaint;
-  lvwPitchLayerSetupVirtual.Items.EndUpdate;   
 end;
 
 procedure TfrmMain.fillProject;
