@@ -1,4 +1,0 @@
-Build
-  [Error] WARNING. Duplicate resource(s):
-  [Error]   Type 10 (RCDATA), ID TFRMPROJECTFILEMANAGEMENT:
-  [Error]     File project_file_management_u.dfm resource kept; file project_file_man_u.dfm resource discarded.
