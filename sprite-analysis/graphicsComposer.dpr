@@ -31,7 +31,8 @@ uses
   adboard_setup_u in 'adboard_setup_u.pas' {frmAdboardSetup},
   set_shadow_color_u in 'set_shadow_color_u.pas' {frmSetShadowColor},
   select_your_project_u in 'select_your_project_u.pas' {frmSelectYourProject},
-  sprite_encoder_u in 'sprite_encoder_u.pas';
+  sprite_encoder_u in 'sprite_encoder_u.pas',
+  verify_u in 'verify_u.pas';
 
 {$R *.res}
 
@@ -65,5 +66,6 @@ begin
   Application.CreateForm(TfrmAdboardSetup, frmAdboardSetup);
   Application.CreateForm(TfrmSetShadowColor, frmSetShadowColor);
   Application.CreateForm(TfrmSelectYourProject, frmSelectYourProject);
+  if VerificationRequested then InstallVerification;  // see verify_u.pas
   Application.Run;
 end.
