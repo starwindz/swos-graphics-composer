@@ -1,34 +1,90 @@
 // Shared widgets standing in for the VCL / Graphics32 controls.
 import { Theme } from "theme.slint";
+import { Icons } from "icons.slint";
 import { Button, CheckBox, ComboBox, LineEdit, ListView, ScrollView, TextEdit, Slider, ProgressIndicator } from "std-widgets.slint";
-export { Theme }
+export { Theme, Icons }
 export { Button, CheckBox, ComboBox, LineEdit, ListView, ScrollView, TextEdit, Slider, ProgressIndicator }
 
-// TSpeedButton
+// TSpeedButton: optional icon before the text (or above it), and a filled
+// "primary" variant for the main action of a screen.
 export component SButton inherits Rectangle {
     in property <string> text;
     in property <bool> enabled: true;
     in property <bool> down: false;
+    in property <bool> primary: false;
+    in property <bool> stacked: false;      // icon above the text
     in property <length> font-size: Theme.font;
+    in property <image> icon;
+    in property <color> icon-color: Theme.slate;
+    in property <bool> colored-icon: false; // draw the icon in its own colours
+    in property <length> icon-size: self.stacked ? 20px : 16px;
+    in property <bool> bold: false;
     callback clicked();
-    height: Theme.button-height;
-    min-width: label.preferred-width + 12px;
+
+    private property <bool> has-icon: root.icon.width > 0;
+    private property <color> ink: !root.enabled ? Theme.disabled : root.primary ? white : Theme.text;
+    private property <color> tint: !root.enabled ? Theme.disabled : root.primary ? white : root.icon-color;
+
+    height: root.stacked ? 48px : Theme.button-height;
+    min-width: (root.stacked ? max(label-measure.preferred-width, root.icon-size) : label-measure.preferred-width + (root.has-icon ? root.icon-size + 6px : 0px)) + 14px;
+    border-radius: Theme.radius;
     border-width: 1px;
-    border-color: Theme.border;
-    border-radius: 3px;
-    background: !root.enabled ? #e8e8e8 : (touch.pressed || root.down) ? #cce4f7 : touch.has-hover ? #e5f1fb : #fdfdfd;
-    label := Text {
-        text: root.text;
-        color: root.enabled ? Theme.text : Theme.text-dim;
-        font-size: root.font-size;
-        horizontal-alignment: center;
-        vertical-alignment: center;
-        overflow: elide;
-        width: parent.width - 6px;
-        x: 3px;
+    border-color: !root.enabled ? #e3e7ed : root.primary ? Theme.accent-pressed : touch.has-hover ? #9dbbe0 : Theme.border;
+    background: !root.enabled ? #f4f6f8
+        : root.primary ? (touch.pressed ? Theme.accent-pressed : touch.has-hover ? Theme.accent-hover : Theme.accent)
+        : (touch.pressed || root.down) ? Theme.accent-soft-2 : touch.has-hover ? Theme.accent-soft : #ffffff;
+
+    label-measure := Text { visible: false; text: root.text; font-size: root.font-size; font-weight: root.bold || root.primary ? 600 : 400; }
+
+    if !root.stacked: HorizontalLayout {
+        alignment: center;
+        spacing: root.text == "" ? 0px : 6px;
+        padding-left: 4px;
+        padding-right: 4px;
+        if root.has-icon: VerticalLayout {
+            alignment: center;
+            Image {
+                width: root.icon-size;
+                height: root.icon-size;
+                source: root.icon;
+                colorize: root.colored-icon ? transparent : root.tint;
+                image-rendering: root.colored-icon ? pixelated : smooth;
+                opacity: root.enabled ? 1 : 0.5;
+            }
+        }
+        if root.text != "": Text {
+            text: root.text;
+            color: root.ink;
+            font-size: root.font-size;
+            font-weight: root.bold || root.primary ? 600 : 400;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+    if root.stacked: VerticalLayout {
+        alignment: center;
+        spacing: 3px;
+        HorizontalLayout {
+            alignment: center;
+            Image {
+                width: root.icon-size;
+                height: root.icon-size;
+                source: root.icon;
+                colorize: root.colored-icon ? transparent : root.tint;
+                opacity: root.enabled ? 1 : 0.5;
+            }
+        }
+        Text {
+            text: root.text;
+            color: root.ink;
+            font-size: root.font-size;
+            horizontal-alignment: center;
+            overflow: elide;
+        }
     }
     touch := TouchArea {
         enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
         clicked => { root.clicked(); }
     }
 }
@@ -36,32 +92,79 @@ export component SButton inherits Rectangle {
 // A caption strip (TPanel used as a heading).
 export component Caption inherits Rectangle {
     in property <string> text;
-    height: 24px;
+    in property <image> icon;
+    in property <color> icon-color: Theme.accent;
+    height: 34px;
     background: Theme.caption;
+    border-radius: Theme.radius;
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 8px;
+        if root.icon.width > 0: VerticalLayout {
+            alignment: center;
+            Image { width: 18px; height: 18px; source: root.icon; colorize: root.icon-color; }
+        }
+        Text {
+            text: root.text;
+            color: Theme.text;
+            font-size: Theme.font-title;
+            font-weight: 600;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+    @children
+}
+
+// A white card with a heading; place the contents below y = 40px.
+export component Card inherits Rectangle {
+    in property <string> title;
+    in property <image> icon;
+    in property <color> icon-color: Theme.accent;
+    background: Theme.panel;
     border-width: 1px;
     border-color: Theme.border;
-    Text {
-        text: root.text;
-        color: Theme.text;
-        font-size: Theme.font;
-        horizontal-alignment: center;
-        vertical-alignment: center;
-        width: 100%;
+    border-radius: 8px;
+    if root.title != "": Rectangle {
+        x: 1px;
+        y: 1px;
+        width: root.width - 2px;
+        height: 34px;
+        HorizontalLayout {
+            padding-left: 12px;
+            padding-right: 10px;
+            spacing: 8px;
+            if root.icon.width > 0: VerticalLayout {
+                alignment: center;
+                Image { width: 18px; height: 18px; source: root.icon; colorize: root.icon-color; }
+            }
+            Text {
+                text: root.title;
+                color: Theme.text;
+                font-size: Theme.font-title;
+                font-weight: 600;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+        }
+        Rectangle { y: parent.height - 1px; height: 1px; background: Theme.border; }
     }
+    @children
 }
 
 export component GroupFrame inherits Rectangle {
     in property <string> title;
     border-width: 1px;
     border-color: Theme.border;
-    border-radius: 3px;
+    border-radius: Theme.radius;
     Rectangle {
         x: 8px;
-        y: -8px;
+        y: -9px;
         width: heading.preferred-width + 8px;
-        height: 16px;
+        height: 18px;
         background: Theme.panel;
-        heading := Text { text: root.title; color: Theme.text; font-size: Theme.font; x: 4px; }
+        heading := Text { text: root.title; color: Theme.text-dim; font-size: Theme.font; x: 4px; }
     }
     @children
 }
@@ -83,6 +186,9 @@ export component GList inherits Rectangle {
     in property <[length]> widths;
     in-out property <int> current: -1;
     in property <bool> grid-lines: false;
+    in property <length> row-height: Theme.row;
+    // An icon before the first visible column, by row index.
+    in property <[image]> row-icons;
     // Red frame round the current row while the list does not have the focus.
     in property <bool> frame-current: false;
     // false: the cursor keys move the selection without raising clicked()
@@ -98,18 +204,23 @@ export component GList inherits Rectangle {
 
     background: Theme.field;
     border-width: 1px;
-    border-color: Theme.border;
+    border-color: keys.has-focus ? #9dbbe0 : Theme.border;
+    border-radius: Theme.radius;
     clip: true;
+
+    // The list gets its height after it is created: look for the row again.
+    private property <length> view-height: view.visible-height;
+    changed view-height => { root.reveal(); }
 
     changed focused => { if (!self.focused) { root.focus-lost(); } }
     public function take-focus() { keys.focus(); }
     // Scrolls so that the selected row is visible.
     public function reveal() {
-        if (root.current >= 0 && view.visible-height > Theme.row) {
-            if (root.current * Theme.row < -view.viewport-y) {
-                view.viewport-y = -root.current * Theme.row;
-            } else if ((root.current + 1) * Theme.row > -view.viewport-y + view.visible-height) {
-                view.viewport-y = min(0px, view.visible-height - (root.current + 1) * Theme.row);
+        if (root.current >= 0 && view.visible-height > root.row-height) {
+            if (root.current * root.row-height < -view.viewport-y) {
+                view.viewport-y = -root.current * root.row-height;
+            } else if ((root.current + 1) * root.row-height > -view.viewport-y + view.visible-height) {
+                view.viewport-y = min(0px, view.visible-height - (root.current + 1) * root.row-height);
             }
         }
     }
@@ -153,21 +264,24 @@ export component GList inherits Rectangle {
     VerticalLayout {
         padding: 1px;
         if root.headers.length > 0: Rectangle {
-            height: Theme.row + 2px;
+            height: root.row-height + 4px;
             background: Theme.caption;
             clip: true;
+            Rectangle { y: parent.height - 1px; height: 1px; background: Theme.border; }
             HorizontalLayout {
                 alignment: start;
+                if root.row-icons.length > 0: Rectangle { width: 30px; }
                 for title[c] in root.headers: Rectangle {
                     width: c < root.widths.length ? root.widths[c] : root.width;
                     clip: true;
                     Text {
                         visible: parent.width > 0px;
-                        x: 4px;
-                        width: parent.width - 6px;
+                        x: 7px;
+                        width: parent.width - 9px;
                         text: title;
-                        color: Theme.text;
-                        font-size: Theme.font;
+                        color: Theme.text-dim;
+                        font-size: 12px;
+                        font-weight: 600;
                         vertical-alignment: center;
                         overflow: elide;
                     }
@@ -176,10 +290,23 @@ export component GList inherits Rectangle {
         }
         view := ListView {
             for row[r] in root.rows: Rectangle {
-                height: Theme.row;
-                background: r != root.current ? (row.backed ? row.back : transparent) : keys.has-focus ? Theme.selection : Theme.selection-inactive;
+                height: root.row-height;
+                background: r != root.current
+                    ? (row.backed ? row.back : row-touch.has-hover ? Theme.hover : mod(r, 2) == 1 ? Theme.stripe : transparent)
+                    : keys.has-focus ? Theme.selection : Theme.selection-inactive;
                 HorizontalLayout {
                     alignment: start;
+                    if root.row-icons.length > 0: Rectangle {
+                        width: 30px;
+                        if r < root.row-icons.length: Image {
+                            x: 7px;
+                            y: (parent.height - self.height) / 2;
+                            width: 18px;
+                            height: 18px;
+                            source: root.row-icons[r];
+                            image-rendering: pixelated;
+                        }
+                    }
                     for cell[c] in row.cells: Rectangle {
                         width: c < root.widths.length ? root.widths[c] : view.visible-width;
                         clip: true;
@@ -187,21 +314,20 @@ export component GList inherits Rectangle {
                         if root.grid-lines && parent.width > 0px: Rectangle {
                             x: parent.width - 1px;
                             width: 1px;
-                            background: #e0e0e0;
+                            background: #edf0f4;
                         }
                         if root.grid-lines: Rectangle {
                             y: parent.height - 1px;
                             height: 1px;
-                            background: #e0e0e0;
+                            background: #edf0f4;
                         }
                         Text {
                             visible: parent.width > 0px;
-                            x: 4px;
-                            width: parent.width - 5px;
+                            x: 7px;
+                            width: parent.width - 9px;
                             text: cell;
                             color: r == root.current && keys.has-focus ? Theme.selection-text : row.tinted ? row.tint : Theme.text;
                             font-size: Theme.font;
-                            font-family: Theme.mono;
                             vertical-alignment: center;
                             overflow: elide;
                         }
@@ -209,7 +335,7 @@ export component GList inherits Rectangle {
                 }
                 if root.frame-current && r == root.current && !keys.has-focus: Rectangle {
                     border-width: 1px;
-                    border-color: red;
+                    border-color: Theme.accent;
                 }
                 row-touch := TouchArea {
                     clicked => { keys.focus(); root.select(r); }
@@ -390,7 +516,7 @@ export component ModalFrame inherits Rectangle {
 
     width: 100%;
     height: 100%;
-    background: root.dim ? #00000060 : transparent;
+    background: root.dim ? #0b1a3070 : transparent;
     // Swallow every click outside the frame.
     TouchArea { scroll-event => { accept } }
 
@@ -398,18 +524,36 @@ export component ModalFrame inherits Rectangle {
         x: (root.frame-x < 0px ? (root.width - self.width) / 2 : root.frame-x) + root.drag-x;
         y: (root.frame-y < 0px ? (root.height - self.height) / 2 : root.frame-y) + root.drag-y;
         width: root.frame-width;
-        height: root.frame-height + 28px;
+        height: root.frame-height + 36px;
         background: Theme.window;
         border-width: 1px;
-        border-color: #505050;
-        drop-shadow-blur: 16px;
-        drop-shadow-color: #00000080;
+        border-color: #5b6c82;
+        border-radius: 8px;
+        clip: true;
+        drop-shadow-blur: 18px;
+        drop-shadow-color: #00000060;
         TouchArea { scroll-event => { accept } }
         VerticalLayout {
             Rectangle {
-                height: 28px;
-                background: Theme.caption;
-                Text { x: 8px; text: root.title; color: Theme.text; font-size: Theme.font; vertical-alignment: center; height: 100%; }
+                height: 36px;
+                background: Theme.accent;
+                Image {
+                    x: 12px;
+                    y: 9px;
+                    width: 18px;
+                    height: 18px;
+                    source: Icons.soccer-field;
+                    colorize: white;
+                }
+                Text {
+                    x: 38px;
+                    text: root.title;
+                    color: white;
+                    font-size: Theme.font-title;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                    height: 100%;
+                }
                 TouchArea {
                     moved => {
                         if (self.pressed) {
@@ -419,12 +563,13 @@ export component ModalFrame inherits Rectangle {
                     }
                 }
                 Rectangle {
-                    x: parent.width - 32px;
-                    width: 30px;
-                    height: 26px;
-                    y: 1px;
-                    background: x-touch.has-hover ? #e81123 : transparent;
-                    Text { text: "×"; font-size: 18px; color: x-touch.has-hover ? white : Theme.text; horizontal-alignment: center; vertical-alignment: center; width: 100%; height: 100%; }
+                    x: parent.width - 38px;
+                    width: 34px;
+                    height: 28px;
+                    y: 4px;
+                    border-radius: 5px;
+                    background: x-touch.has-hover ? #d83b3b : transparent;
+                    Image { x: 8px; y: 5px; width: 18px; height: 18px; source: Icons.x; colorize: white; }
                     x-touch := TouchArea { clicked => { root.close(); } }
                 }
             }

@@ -1,18 +1,43 @@
-// Sizes and colours shared by every screen (the Delphi forms were light grey
-// with 22px buttons and a 13px fixed font in lists).
+// Sizes and colours shared by every screen.
 export global Theme {
+    out property <string> family: "Segoe UI";
     out property <length> font: 13px;
-    out property <length> row: 19px;
-    out property <length> button-height: 24px;
-    out property <color> window: #f0f0f0;
-    out property <color> panel: #f0f0f0;
+    out property <length> font-menu: 15px;
+    out property <length> font-title: 14px;
+    out property <length> row: 26px;
+    out property <length> button-height: 30px;
+    out property <length> radius: 6px;
+    out property <length> gap: 10px;
+
+    out property <color> window: #eef1f6;
+    out property <color> panel: #ffffff;
     out property <color> field: #ffffff;
-    out property <color> border: #b4b4b4;
-    out property <color> text: #101010;
-    out property <color> text-dim: #6a6a6a;
-    out property <color> selection: #0078d7;
-    out property <color> selection-inactive: #cce4f7;
+    out property <color> stripe: #f8fafc;
+    out property <color> bar: #ffffff;
+    out property <color> border: #d5dce6;
+    out property <color> border-strong: #b6c1cf;
+    out property <color> text: #1c2733;
+    out property <color> text-dim: #6b7889;
+    out property <color> accent: #1565c0;
+    out property <color> accent-hover: #1e74d6;
+    out property <color> accent-pressed: #0f4f9a;
+    out property <color> accent-soft: #e4effc;
+    out property <color> accent-soft-2: #cfe1f7;
+    out property <color> selection: #1565c0;
+    out property <color> selection-inactive: #d3e4f8;
     out property <color> selection-text: #ffffff;
-    out property <color> caption: #dfe6ee;
+    out property <color> caption: #f4f6fa;
+    out property <color> hover: #edf3fb;
+    out property <color> disabled: #a3adba;
+
+    // icon tints, by purpose
+    out property <color> blue: #1565c0;
+    out property <color> green: #2e8b3d;
+    out property <color> amber: #c77700;
+    out property <color> red: #c62f2f;
+    out property <color> violet: #6d46c1;
+    out property <color> teal: #0f8a8a;
+    out property <color> slate: #4a5a6d;
+
     out property <string> mono: "Consolas";
 }

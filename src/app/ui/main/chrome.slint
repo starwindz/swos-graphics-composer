@@ -1,0 +1,164 @@
+// The menu strip, the tool bar and the status bar of the main window.
+import { Theme, Icons } from "../widgets.slint";
+import { MainActions, MainState, MainMenu, MainPitch } from "main_state.slint";
+import { AppMenu } from "menu.slint";
+
+component StripItem inherits Rectangle {
+    in property <string> text;
+    in property <string> key;
+    in property <image> icon;
+    width: row.preferred-width;
+    border-radius: 6px;
+    background: AppMenu.open == root.key ? Theme.accent-soft-2 : touch.has-hover ? Theme.accent-soft : transparent;
+    row := HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 14px;
+        spacing: 7px;
+        VerticalLayout {
+            alignment: center;
+            Image { width: 17px; height: 17px; source: root.icon; colorize: Theme.accent; }
+        }
+        Text { text: root.text; color: Theme.text; font-size: Theme.font-menu; vertical-alignment: center; }
+    }
+    function open-menu() {
+        AppMenu.show(root.key, root.x + 6px, root.parent-height);
+    }
+    in property <length> parent-height: 38px;
+    // The pointer reaching an item while another menu is open already switches
+    // to it; the click that follows must not close it again.
+    private property <bool> switched;
+    touch := TouchArea {
+        clicked => {
+            if (root.switched) { root.switched = false; }
+            else if (AppMenu.open == root.key) { AppMenu.close(); }
+            else { root.open-menu(); }
+        }
+        // sliding along an open menu bar switches menus
+        changed has-hover => {
+            if (self.has-hover && AppMenu.open != "" && AppMenu.open != root.key) {
+                root.open-menu();
+                root.switched = true;
+            } else if (!self.has-hover) {
+                root.switched = false;
+            }
+        }
+    }
+}
+
+export component MenuStrip inherits Rectangle {
+    height: 38px;
+    background: Theme.bar;
+    HorizontalLayout {
+        x: 6px;
+        width: self.preferred-width;
+        padding-top: 3px;
+        padding-bottom: 3px;
+        spacing: 2px;
+        StripItem { text: "Project"; key: "project"; icon: Icons.folder; }
+        StripItem { text: "Option"; key: "option"; icon: Icons.settings; }
+        StripItem { text: "Create"; key: "create"; icon: Icons.rocket; }
+        StripItem { text: "Help"; key: "help"; icon: Icons.help-circle; }
+    }
+    Rectangle { y: parent.height - 1px; height: 1px; background: Theme.border; }
+}
+
+component ToolButton inherits Rectangle {
+    in property <string> text;
+    in property <image> icon;
+    in property <color> tint;
+    in property <bool> enabled: true;
+    callback clicked();
+    width: max(64px, label.preferred-width + 18px);
+    height: 52px;
+    border-radius: 7px;
+    border-width: touch.has-hover && root.enabled ? 1px : 0px;
+    border-color: #9dbbe0;
+    background: !root.enabled ? transparent : touch.pressed ? Theme.accent-soft-2 : touch.has-hover ? Theme.accent-soft : transparent;
+    Image {
+        x: (parent.width - self.width) / 2;
+        y: 6px;
+        width: 24px;
+        height: 24px;
+        source: root.icon;
+        colorize: root.enabled ? root.tint : Theme.disabled;
+    }
+    label := Text {
+        x: (parent.width - self.width) / 2;
+        y: 32px;
+        text: root.text;
+        color: root.enabled ? Theme.text : Theme.disabled;
+        font-size: 12px;
+    }
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => {
+            AppMenu.close();
+            root.clicked();
+        }
+    }
+}
+
+component ToolSeparator inherits Rectangle {
+    width: 13px;
+    height: 52px;
+    Rectangle { x: 6px; y: 10px; width: 1px; height: 32px; background: Theme.border; }
+}
+
+export component ToolBar inherits Rectangle {
+    height: 60px;
+    background: Theme.bar;
+    private property <bool> on-pitches: MainState.tab == 3;
+    HorizontalLayout {
+        x: 8px;
+        y: 4px;
+        width: self.preferred-width;
+        height: 52px;
+        spacing: 2px;
+        ToolButton { text: "Projects"; icon: Icons.folder; tint: Theme.amber; clicked => { MainActions.command("mnu-project-management"); } }
+        ToolButton { text: "Save"; icon: Icons.device-floppy; tint: Theme.blue; clicked => { MainActions.command("mnu-save-project"); } }
+        ToolSeparator { }
+        ToolButton { text: "Random"; icon: Icons.wand; tint: Theme.violet; clicked => { MainActions.command("mnu-random-pitch"); } }
+        ToolButton { text: "Browse"; icon: Icons.layout-grid; tint: Theme.teal; enabled: root.on-pitches && MainState.pitch-tabs-visible; clicked => { MainActions.command("browse-pitches"); } }
+        ToolButton { text: "Check tiles"; icon: Icons.grid-dots; tint: Theme.slate; enabled: root.on-pitches && (MainState.preview-tab == 1 || MainState.preview-tab == 2); clicked => { MainActions.command(MainState.edit-mode == 0 ? "check-tiles" : "check-tiles-amiga"); } }
+        ToolButton { text: "Shadow color"; icon: Icons.palette; tint: Theme.teal; enabled: root.on-pitches && MainMenu.adjust-color-enabled; clicked => { MainActions.command("mnu-adjust-color"); } }
+        ToolSeparator { }
+        ToolButton { text: "Create pitch"; icon: Icons.player-play; tint: Theme.green; enabled: root.on-pitches; clicked => { MainActions.command("create-and-test"); } }
+        ToolButton { text: "Publish"; icon: Icons.rocket; tint: Theme.green; clicked => { MainActions.command("mnu-publish"); } }
+        ToolButton { text: "Output"; icon: Icons.folder-open; tint: Theme.amber; clicked => { MainActions.command("mnu-open-output"); } }
+        ToolSeparator { }
+        ToolButton { text: "Tutorial"; icon: Icons.book-2; tint: Theme.blue; clicked => { MainActions.command("tutorial-0"); } }
+        ToolButton { text: "About"; icon: Icons.info-circle; tint: Theme.slate; clicked => { MainActions.command("mnu-about"); } }
+    }
+    Rectangle { y: parent.height - 1px; height: 1px; background: Theme.border; }
+}
+
+component StatusItem inherits HorizontalLayout {
+    in property <image> icon;
+    in property <string> text;
+    spacing: 6px;
+    VerticalLayout {
+        alignment: center;
+        Image { width: 15px; height: 15px; source: root.icon; colorize: #dbe9fb; }
+    }
+    Text { text: root.text; color: white; font-size: 12px; vertical-alignment: center; overflow: elide; }
+}
+
+export component StatusBar inherits Rectangle {
+    height: 26px;
+    background: Theme.accent;
+    HorizontalLayout {
+        x: 12px;
+        width: self.preferred-width;
+        spacing: 28px;
+        StatusItem { icon: Icons.file-text; text: MainState.caption; }
+    }
+    HorizontalLayout {
+        x: parent.width - self.width - 12px;
+        width: self.preferred-width;
+        spacing: 28px;
+        if MainState.tab == 3 && MainState.preview-tab == 1 && MainPitch.max-tiles != "": StatusItem { icon: Icons.grid-dots; text: MainPitch.max-tiles; }
+        if MainState.tab == 3 && MainState.preview-tab == 2 && MainPitch.amiga-max-tiles != "": StatusItem { icon: Icons.grid-dots; text: MainPitch.amiga-max-tiles; }
+        StatusItem { icon: Icons.device-desktop; text: MainState.edit-mode == 0 ? "SWOS 2020 mode" : "Amiga mode"; }
+    }
+}

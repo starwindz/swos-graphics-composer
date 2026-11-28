@@ -69,9 +69,13 @@ then `app/ui/widgets.slint`, `app/ui_util.h`, `app/controller.h`,
   `ContextMenuArea` and `MenuBar` work inside that window.
 * Screen state goes to Slint through globals declared in `.slint` files. Globals
   must be exported from `app/ui/main.slint` to be visible in C++.
-* Layout follows the Delphi forms (`.dfm`): same captions, same arrangement,
-  same defaults, same enabled/visible rules. The main window's design size is
-  1349x640 logical px including the menu bar; it is resizable.
+* Captions, defaults and enabled/visible rules follow the Delphi forms (`.dfm`);
+  the look does not. Colours and sizes come from `ui/theme.slint`, icons from
+  `ui/icons.slint`, shared controls (`SButton`, `Card`, `GList`, ...) from
+  `ui/widgets.slint`. The window's design size is 1360x770 logical px.
+* The main menu and popup menus are drawn by the program (`ui/main/menu.slint`;
+  tool bar and status bar in `ui/main/chrome.slint`). A new command needs a menu
+  entry there; function-key shortcuts are mapped in `main.cpp`.
 * Check: `cmd.exe /c "src\\scripts\\check_ui.cmd <name> [root.slint] [cpp...]"`.
 * Run: build with `src\build.cmd`, then drive it with the `GC_SCRIPT`
   environment variable described at the top of `app/app.cpp`, e.g.

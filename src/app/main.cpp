@@ -14,8 +14,8 @@
 
 namespace {
 
-constexpr int kDesignWidth = 1349;   // the Delphi main form
-constexpr int kDesignHeight = 640;   // ...plus its menu bar
+constexpr int kDesignWidth = 1360;
+constexpr int kDesignHeight = 770;   // menu, tool bar, tabs, page, status bar
 
 void fail(const std::string &what)
 {
@@ -67,6 +67,19 @@ int main(int, char **)
         gc::ui::initController();
         gc::ui::initDialogs();
         app.on_close_query = [] { return gc::ui::formCloseQuery(); };
+        // The main menu's shortcuts (see ui/main/menu.slint).
+        app.on_function_key = [&ui](int key) {
+            const char *id = key == 1    ? "mnu-project-management"
+                             : key == 2  ? "mnu-save-project"
+                             : key == 5  ? "mnu-publish"
+                             : key == 9  ? "mnu-random-pitch"
+                             : key == 10 ? "mnu-open-output"
+                                         : nullptr;
+            if (!id) return false;
+            ui->global<AppMenu>().invoke_close();
+            ui->global<MainActions>().invoke_command(id);
+            return true;
+        };
         app.post([] { gc::ui::formCreate(); gc::ui::formActivate(); });
         app.run();
 

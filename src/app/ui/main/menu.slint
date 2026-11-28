@@ -1,0 +1,313 @@
+// The main menu and the popup menus, drawn by the program: icons, large text,
+// check marks, shortcuts and cascading submenus.
+import { Theme, Icons } from "../widgets.slint";
+import { MainActions, MainMenu, MainPopup } from "main_state.slint";
+
+export struct MenuEntry {
+    id: string,         // command sent to MainActions.command
+    text: string,
+    icon: image,
+    tint: color,
+    shortcut: string,
+    checked: bool,
+    disabled: bool,
+    separator: bool,
+    sub: string,        // key of a submenu
+}
+
+export global AppMenu {
+    in-out property <string> open;      // key of the open menu, "" for none
+    in-out property <string> sub1;
+    in-out property <string> sub2;
+    in-out property <length> x0;
+    in-out property <length> y0;
+    in-out property <length> y1;        // top of the submenu rows
+    in-out property <length> y2;
+
+    public function show(key: string, x: length, y: length) {
+        root.sub1 = "";
+        root.sub2 = "";
+        root.x0 = x;
+        root.y0 = y;
+        root.open = key;
+    }
+    public function close() {
+        root.open = "";
+        root.sub1 = "";
+        root.sub2 = "";
+    }
+
+    public pure function width-of(key: string) -> length {
+        key == "option" ? 500px
+            : key == "help" ? 220px
+            : key == "tutorial" ? 280px
+            : key == "popup-other" ? 380px
+            : key == "popup-adboards" ? 320px
+            : key == "project" || key == "create" ? 310px
+            : key == "tutorial-ui" ? 320px
+            : 260px
+    }
+
+    private property <image> no-icon;
+
+    private property <[MenuEntry]> m-project: [
+                { id: "mnu-project-management", text: "Management", icon: Icons.folder, tint: Theme.amber, shortcut: "F1", checked: false, disabled: false, separator: false, sub: "" },
+                { id: "mnu-save-project", text: "Save", icon: Icons.device-floppy, tint: Theme.blue, shortcut: "F2", checked: false, disabled: false, separator: false, sub: "" },
+                { id: "mnu-random-pitch", text: "Random Pitch Generator", icon: Icons.wand, tint: Theme.violet, shortcut: "F9", checked: false, disabled: false, separator: false, sub: "" },
+                { id: "", text: "", icon: root.no-icon, tint: #00000000, shortcut: "", checked: false, disabled: false, separator: true, sub: "" },
+                { id: "mnu-quit", text: "Quit", icon: Icons.power, tint: Theme.red, shortcut: "", checked: false, disabled: false, separator: false, sub: "" },
+            ];
+    private property <[MenuEntry]> m-option: [
+                { id: "mnu-open-folder-after", text: "Open output folder after creating and publishing", icon: root.no-icon, tint: #00000000, shortcut: "", checked: MainMenu.open-folder-after, disabled: false, separator: false, sub: "" },
+                { id: "", text: "Pixel editor", icon: Icons.brush, tint: Theme.violet, shortcut: "", checked: false, disabled: false, separator: false, sub: "pixel-editor" },
+                { id: "", text: "", icon: root.no-icon, tint: #00000000, shortcut: "", checked: false, disabled: false, separator: true, sub: "" },
+                { id: "", text: "Display monitor", icon: Icons.device-desktop, tint: Theme.slate, shortcut: "", checked: false, disabled: false, separator: false, sub: "monitor" },
+                { id: "mnu-maximize", text: "Maximize window when program starts up", icon: root.no-icon, tint: #00000000, shortcut: "", checked: MainMenu.maximize, disabled: false, separator: false, sub: "" },
+                { id: "", text: "", icon: root.no-icon, tint: #00000000, shortcut: "", checked: false, disabled: false, separator: true, sub: "" },
+                { id: "mnu-adjust-color", text: "Adjust shadow color of current component to background", icon: Icons.palette, tint: Theme.teal, shortcut: "", checked: false, disabled: !MainMenu.adjust-color-enabled, separator: false, sub: "" },
+                { id: "mnu-adjust-color-all", text: "Adjust shadow color of all components to background", icon: Icons.palette, tint: Theme.teal, shortcut: "", checked: false, disabled: false, separator: false, sub: "" },
+            ];
+    private property <[MenuEntry]> m-pixel-editor: [
+                { id: "", text: "Program", icon: Icons.brush, tint: Theme.violet, shortcut: "", checked: false, disabled: false, separator: false, sub: "program" },
+                { id: "", text: "Grid spacing", icon: Icons.grid-dots, tint: Theme.slate, shortcut: "", checked: false, disabled: false, separator: false, sub: "spacing" },
+                { id: "", text: "Grid snap", icon: Icons.magnet, tint: Theme.red, shortcut: "", checked: false, disabled: false, separator: false, sub: "snap" },
+            ];
+    private property <[MenuEntry]> m-program: [
+                { id: "mnu-gimp", text: "GIMP", icon: root.no-icon, tint: #00000000, shortcut: "", checked: MainMenu.gimp, disabled: false, separator: false, sub: "" },
+                { id: "mnu-usenti", text: "Usenti", icon: root.no-icon, tint: #00000000, shortcut: "", checked: MainMenu.usenti, disabled: false, separator: false, sub: "" },
+                { id: "mnu-photoshop", text: "Photoshop", icon: root.no-icon, tint: #00000000, shortcut: "", checked: MainMenu.photoshop, disabled: false, separator: false, sub: "" },
+            ];
+    private property <[MenuEntry]> m-spacing: [
+                { id: "mnu-grid-spacing-on", text: "On", icon: root.no-icon, tint: #00000000, shortcut: "", checked: MainMenu.spacing-on, disabled: false, separator: false, sub: "" },
+                { id: "mnu-grid-spacing-off", text: "Off", icon: root.no-icon, tint: #00000000, shortcut: "", checked: MainMenu.spacing-off, disabled: false, separator: false, sub: "" },
+            ];
+    private property <[MenuEntry]> m-snap: [
+                { id: "mnu-grid-snap-on", text: "On", icon: root.no-icon, tint: #00000000, shortcut: "", checked: MainMenu.snap-on, disabled: false, separator: false, sub: "" },
+                { id: "mnu-grid-snap-off", text: "Off", icon: root.no-icon, tint: #00000000, shortcut: "", checked: MainMenu.snap-off, disabled: false, separator: false, sub: "" },
+            ];
+    private property <[MenuEntry]> m-monitor: [
+                { id: "mnu-monitor-1", text: "1st", icon: root.no-icon, tint: #00000000, shortcut: "", checked: MainMenu.monitor1, disabled: false, separator: false, sub: "" },
+                { id: "mnu-monitor-2", text: "2nd", icon: root.no-icon, tint: #00000000, shortcut: "", checked: MainMenu.monitor2, disabled: false, separator: false, sub: "" },
+            ];
+    private property <[MenuEntry]> m-create: [
+                { id: "mnu-publish", text: "Create and transfer to DLC", icon: Icons.rocket, tint: Theme.green, shortcut: "F5", checked: false, disabled: false, separator: false, sub: "" },
+                { id: "", text: "", icon: root.no-icon, tint: #00000000, shortcut: "", checked: false, disabled: false, separator: true, sub: "" },
+                { id: "mnu-open-output", text: "Open output folder", icon: Icons.folder-open, tint: Theme.amber, shortcut: "F10", checked: false, disabled: false, separator: false, sub: "" },
+            ];
+    private property <[MenuEntry]> m-help: [
+                { id: "", text: "Tutorial", icon: Icons.book-2, tint: Theme.blue, shortcut: "", checked: false, disabled: false, separator: false, sub: "tutorial" },
+                { id: "", text: "", icon: root.no-icon, tint: #00000000, shortcut: "", checked: false, disabled: false, separator: true, sub: "" },
+                { id: "mnu-about", text: "About", icon: Icons.info-circle, tint: Theme.teal, shortcut: "", checked: false, disabled: false, separator: false, sub: "" },
+            ];
+    private property <[MenuEntry]> m-tutorial: [
+                { id: "", text: "Introduction", icon: Icons.help-circle, tint: Theme.blue, shortcut: "", checked: false, disabled: false, separator: false, sub: "tutorial-intro" },
+                { id: "", text: "User Interface", icon: Icons.layout-grid, tint: Theme.violet, shortcut: "", checked: false, disabled: false, separator: false, sub: "tutorial-ui" },
+                { id: "", text: "Pitch Components", icon: Icons.puzzle, tint: Theme.green, shortcut: "", checked: false, disabled: false, separator: false, sub: "tutorial-pitch" },
+                { id: "", text: "Component Pixel Editing", icon: Icons.brush, tint: Theme.amber, shortcut: "", checked: false, disabled: false, separator: false, sub: "tutorial-edit" },
+            ];
+    private property <[MenuEntry]> m-tutorial-intro: [
+                { id: "tutorial-0", text: "General Program Information", icon: root.no-icon, tint: #00000000, shortcut: "", checked: false, disabled: false, separator: false, sub: "" },
+                { id: "tutorial-1", text: "Basic Concept", icon: root.no-icon, tint: #00000000, shortcut: "", checked: false, disabled: false, separator: false, sub: "" },
+            ];
+    private property <[MenuEntry]> m-tutorial-ui: [
+                { id: "tutorial-2", text: "Program Screen Layout and Buttons", icon: root.no-icon, tint: #00000000, shortcut: "", checked: false, disabled: false, separator: false, sub: "" },
+                { id: "tutorial-3", text: "Pull-down Menu", icon: root.no-icon, tint: #00000000, shortcut: "", checked: false, disabled: false, separator: false, sub: "" },
+            ];
+    private property <[MenuEntry]> m-tutorial-pitch: [
+                { id: "tutorial-4", text: "pattern-1", icon: root.no-icon, tint: #00000000, shortcut: "", checked: false, disabled: false, separator: false, sub: "" }, { id: "tutorial-5", text: "pattern-2", icon: root.no-icon, tint: #00000000, shortcut: "", checked: false, disabled: false, separator: false, sub: "" },
+                { id: "tutorial-6", text: "pattern-3", icon: root.no-icon, tint: #00000000, shortcut: "", checked: false, disabled: false, separator: false, sub: "" }, { id: "tutorial-7", text: "pitch-lines", icon: root.no-icon, tint: #00000000, shortcut: "", checked: false, disabled: false, separator: false, sub: "" },
+                { id: "tutorial-8", text: "outer-1", icon: root.no-icon, tint: #00000000, shortcut: "", checked: false, disabled: false, separator: false, sub: "" }, { id: "tutorial-9", text: "outer-2", icon: root.no-icon, tint: #00000000, shortcut: "", checked: false, disabled: false, separator: false, sub: "" },
+                { id: "tutorial-10", text: "adboards", icon: root.no-icon, tint: #00000000, shortcut: "", checked: false, disabled: false, separator: false, sub: "" }, { id: "tutorial-11", text: "benches", icon: root.no-icon, tint: #00000000, shortcut: "", checked: false, disabled: false, separator: false, sub: "" },
+                { id: "tutorial-12", text: "coaching-lines", icon: root.no-icon, tint: #00000000, shortcut: "", checked: false, disabled: false, separator: false, sub: "" }, { id: "tutorial-13", text: "bench-staffs", icon: root.no-icon, tint: #00000000, shortcut: "", checked: false, disabled: false, separator: false, sub: "" },
+                { id: "tutorial-14", text: "goal-net", icon: root.no-icon, tint: #00000000, shortcut: "", checked: false, disabled: false, separator: false, sub: "" }, { id: "tutorial-15", text: "crowd", icon: root.no-icon, tint: #00000000, shortcut: "", checked: false, disabled: false, separator: false, sub: "" },
+                { id: "tutorial-16", text: "staffs-top", icon: root.no-icon, tint: #00000000, shortcut: "", checked: false, disabled: false, separator: false, sub: "" }, { id: "tutorial-17", text: "staffs-bottom", icon: root.no-icon, tint: #00000000, shortcut: "", checked: false, disabled: false, separator: false, sub: "" },
+                { id: "tutorial-18", text: "roof", icon: root.no-icon, tint: #00000000, shortcut: "", checked: false, disabled: false, separator: false, sub: "" }, { id: "tutorial-19", text: "additional", icon: root.no-icon, tint: #00000000, shortcut: "", checked: false, disabled: false, separator: false, sub: "" },
+                { id: "tutorial-20", text: "shadow", icon: root.no-icon, tint: #00000000, shortcut: "", checked: false, disabled: false, separator: false, sub: "" },
+            ];
+    private property <[MenuEntry]> m-tutorial-edit: [
+                { id: "tutorial-21", text: "Editing with Usenti", icon: root.no-icon, tint: #00000000, shortcut: "", checked: false, disabled: false, separator: false, sub: "" },
+                { id: "tutorial-22", text: "Editing with GIMP", icon: root.no-icon, tint: #00000000, shortcut: "", checked: false, disabled: false, separator: false, sub: "" },
+            ];
+    private property <[MenuEntry]> m-popup-adboards: [
+                { id: "pop-select-adboard", text: MainPopup.select-caption, icon: Icons.ad-2, tint: Theme.blue, shortcut: "", checked: false, disabled: false, separator: false, sub: "" },
+                { id: "pop-set-options", text: "Set options", icon: Icons.adjustments, tint: Theme.slate, shortcut: "", checked: false, disabled: false, separator: false, sub: "" },
+                { id: "pop-randomize-group", text: "Randomize current adboards group", icon: Icons.dice-5, tint: Theme.violet, shortcut: "", checked: false, disabled: !MainPopup.randomize-enabled, separator: false, sub: "" },
+            ];
+    private property <[MenuEntry]> m-popup-crowd: [
+                { id: "pop-shadow-color", text: "Adjust shadow color", icon: Icons.palette, tint: Theme.teal, shortcut: "", checked: false, disabled: false, separator: false, sub: "" },
+                { id: "pop-crowd-creator", text: "Run Crowd Creator for new crowd component", icon: Icons.users, tint: Theme.amber, shortcut: "", checked: false, disabled: false, separator: false, sub: "" },
+            ];
+    private property <[MenuEntry]> m-popup-other: [
+                { id: "pop-shadow-color", text: "Adjust shadow color", icon: Icons.palette, tint: Theme.teal, shortcut: "", checked: false, disabled: false, separator: false, sub: "" },
+            ];
+    private property <[MenuEntry]> m-none;
+
+    public pure function entries(key: string) -> [MenuEntry] {
+        if (key == "project") { return root.m-project; }
+        if (key == "option") { return root.m-option; }
+        if (key == "pixel-editor") { return root.m-pixel-editor; }
+        if (key == "program") { return root.m-program; }
+        if (key == "spacing") { return root.m-spacing; }
+        if (key == "snap") { return root.m-snap; }
+        if (key == "monitor") { return root.m-monitor; }
+        if (key == "create") { return root.m-create; }
+        if (key == "help") { return root.m-help; }
+        if (key == "tutorial") { return root.m-tutorial; }
+        if (key == "tutorial-intro") { return root.m-tutorial-intro; }
+        if (key == "tutorial-ui") { return root.m-tutorial-ui; }
+        if (key == "tutorial-pitch") { return root.m-tutorial-pitch; }
+        if (key == "tutorial-edit") { return root.m-tutorial-edit; }
+        if (key == "popup-adboards") { return root.m-popup-adboards; }
+        if (key == "popup-other") { return MainPopup.crowd-visible ? root.m-popup-crowd : root.m-popup-other; }
+        return root.m-none;
+    }
+}
+
+component MenuPanel inherits Rectangle {
+    in property <string> key;
+    in property <int> level;
+    in property <length> row-height: root.key == "tutorial-pitch" ? 27px : 34px;
+    callback open-sub(string, length);
+
+    width: AppMenu.width-of(root.key);
+    height: list.preferred-height;
+    background: #ffffff;
+    border-width: 1px;
+    border-color: Theme.border-strong;
+    border-radius: 8px;
+    drop-shadow-blur: 12px;
+    drop-shadow-color: #00000050;
+    TouchArea { }
+
+    list := VerticalLayout {
+        padding: 5px;
+        spacing: 0px;
+        for entry in AppMenu.entries(root.key): Rectangle {
+            height: entry.separator ? 9px : root.row-height;
+            background: !entry.separator && !entry.disabled && (touch.has-hover || (entry.sub != "" && (AppMenu.sub1 == entry.sub || AppMenu.sub2 == entry.sub)))
+                ? Theme.accent-soft : transparent;
+            border-radius: 5px;
+            if entry.separator: Rectangle { x: 8px; y: 4px; width: parent.width - 16px; height: 1px; background: Theme.border; }
+            if entry.checked: Rectangle {
+                x: 7px;
+                y: (parent.height - self.height) / 2;
+                width: 22px;
+                height: 22px;
+                border-radius: 5px;
+                background: Theme.accent;
+                Image { x: 3px; y: 3px; width: 16px; height: 16px; source: Icons.check; colorize: white; }
+            }
+            if !entry.checked && entry.icon.width > 0: Image {
+                x: 9px;
+                y: (parent.height - self.height) / 2;
+                width: 19px;
+                height: 19px;
+                source: entry.icon;
+                colorize: entry.disabled ? Theme.disabled : entry.tint;
+            }
+            if !entry.separator: Text {
+                x: 40px;
+                width: parent.width - 40px - (entry.shortcut != "" ? 52px : 24px);
+                height: 100%;
+                text: entry.text;
+                color: entry.disabled ? Theme.disabled : Theme.text;
+                font-size: Theme.font-menu;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+            if entry.shortcut != "": Text {
+                x: parent.width - self.width - 12px;
+                height: 100%;
+                text: entry.shortcut;
+                color: Theme.text-dim;
+                font-size: Theme.font;
+                vertical-alignment: center;
+            }
+            if entry.sub != "": Image {
+                x: parent.width - 24px;
+                y: (parent.height - self.height) / 2;
+                width: 16px;
+                height: 16px;
+                source: Icons.chevron-right;
+                colorize: Theme.text-dim;
+            }
+            touch := TouchArea {
+                enabled: !entry.separator && !entry.disabled;
+                changed has-hover => {
+                    if (self.has-hover) {
+                        root.open-sub(entry.sub, self.absolute-position.y - 5px);
+                    }
+                }
+                clicked => {
+                    if (entry.sub != "") {
+                        root.open-sub(entry.sub, self.absolute-position.y - 5px);
+                    } else {
+                        AppMenu.close();
+                        MainActions.command(entry.id);
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Covers the window below the menu strip while a menu is open.
+export component MenuLayer inherits Rectangle {
+    in property <length> strip-height;
+    private property <length> top: root.absolute-position.y;
+
+    private property <int> popup-tick: MainPopup.tick;
+    changed popup-tick => {
+        AppMenu.show(MainPopup.kind == 0 ? "popup-adboards" : "popup-other",
+                     MainPopup.x * 1px - root.absolute-position.x, MainPopup.y * 1px - root.top);
+    }
+
+    if AppMenu.open != "": Rectangle {
+        // clicks outside the panels close the menu
+        TouchArea {
+            y: AppMenu.open == "popup-adboards" || AppMenu.open == "popup-other" ? 0px : root.strip-height;
+            height: parent.height - self.y;
+            pointer-event(event) => {
+                if (event.kind == PointerEventKind.down) { AppMenu.close(); }
+            }
+        }
+        keys := FocusScope {
+            width: 0px;
+            height: 0px;
+            init => { self.focus(); }
+            key-pressed(event) => {
+                if (event.text == Key.Escape) { AppMenu.close(); }
+                accept
+            }
+        }
+        first := MenuPanel {
+            key: AppMenu.open;
+            level: 0;
+            x: clamp(AppMenu.x0, 0px, root.width - self.width - 4px);
+            y: clamp(AppMenu.y0, 0px, max(0px, root.height - self.height - 4px));
+            open-sub(key, at) => {
+                AppMenu.sub2 = "";
+                AppMenu.sub1 = key;
+                AppMenu.y1 = at - root.top;
+            }
+        }
+        if AppMenu.sub1 != "": second := MenuPanel {
+            key: AppMenu.sub1;
+            level: 1;
+            x: first.x + first.width - 4px + self.width <= root.width ? first.x + first.width - 4px : first.x - self.width + 4px;
+            y: clamp(AppMenu.y1, 0px, max(0px, root.height - self.height - 4px));
+            open-sub(key, at) => {
+                AppMenu.sub2 = key;
+                AppMenu.y2 = at - root.top;
+            }
+        }
+        if AppMenu.sub2 != "": MenuPanel {
+            key: AppMenu.sub2;
+            level: 2;
+            // beside the second panel
+            private property <length> second-x: first.x + first.width - 4px + AppMenu.width-of(AppMenu.sub1) <= root.width ? first.x + first.width - 4px : first.x - AppMenu.width-of(AppMenu.sub1) + 4px;
+            x: self.second-x + AppMenu.width-of(AppMenu.sub1) - 4px + self.width <= root.width ? self.second-x + AppMenu.width-of(AppMenu.sub1) - 4px : self.second-x - self.width + 4px;
+            y: clamp(AppMenu.y2, 0px, max(0px, root.height - self.height - 4px));
+        }
+    }
+}

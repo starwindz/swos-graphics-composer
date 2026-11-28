@@ -1,5 +1,5 @@
 // select_your_project, project_file_man and import_project.
-import { Theme, ModalFrame, GList, ListRow } from "../widgets.slint";
+import { Theme, Icons, ModalFrame, GList, ListRow } from "../widgets.slint";
 import { DlgButton, DlgPanel, DlgFocus } from "common.slint";
 
 export global DlgSelectProject {
@@ -17,20 +17,21 @@ export component DlgSelectProjectForm inherits ModalFrame {
     DlgFocus {}
     DlgButton {
         x: 48px; y: 32px; width: 537px; height: 80px;
-        text: " Continue the previous project";
-        bold: true;
+        primary: true;
+        text: "Continue the previous project";
         font-size: 21px;
-        has-glyph: true;
-        glyph: @image-url("../images/dlg-continue-project.png");
+        icon: Icons.player-play;
+        icon-size: 40px;
         clicked => { DlgSelectProject.continue-project(); }
     }
     DlgButton {
         x: 48px; y: 147px; width: 537px; height: 80px;
-        text: " New or load project";
+        text: "New or load project";
         bold: true;
         font-size: 21px;
-        has-glyph: true;
-        glyph: @image-url("../images/dlg-new-or-load-project.png");
+        icon: Icons.folder-plus;
+        icon-color: Theme.amber;
+        icon-size: 40px;
         clicked => { DlgSelectProject.new-or-load-project(); }
     }
 }
@@ -54,26 +55,27 @@ export global DlgProjects {
 
 export component DlgProjectsForm inherits ModalFrame {
     title: "Project File Management";
-    frame-width: 492px;
-    frame-height: 457px;
+    frame-width: 540px;
+    frame-height: 520px;
     close => { DlgProjects.close(); }
-    DlgPanel { x: 28px; y: 17px; width: 437px; height: 24px; text: "Project Files"; bold: true; font-size: 11px; }
+    DlgPanel { x: 20px; y: 14px; width: 500px; height: 28px; text: "Project Files"; }
     list := GList {
-        x: 27px; y: 40px; width: 438px; height: 313px;
+        x: 20px; y: 48px; width: 500px; height: 336px;
         rows: DlgProjects.rows;
         current <=> DlgProjects.current;
         double-clicked(row) => { DlgProjects.select(); }
         init => { self.take-focus(); self.reveal(); }
     }
-    DlgButton { x: 109px; y: 359px; width: 60px; height: 22px; text: "New"; bold: true; clicked => { DlgProjects.new-file(); } }
-    DlgButton { x: 174px; y: 359px; width: 60px; height: 22px; text: "Rename"; bold: true; clicked => { DlgProjects.rename-file(); } }
-    DlgButton { x: 239px; y: 359px; width: 60px; height: 22px; text: "Save as"; bold: true; clicked => { DlgProjects.save-as-file(); } }
-    DlgButton { x: 303px; y: 359px; width: 60px; height: 22px; text: "Delete"; bold: true; clicked => { DlgProjects.delete-file(); } }
-    DlgButton { x: 108px; y: 386px; width: 60px; height: 22px; text: "Export"; bold: true; clicked => { DlgProjects.export-file(); } }
-    DlgButton { x: 174px; y: 386px; width: 60px; height: 22px; text: "Import"; bold: true; clicked => { DlgProjects.import-file(); } }
-    DlgButton { x: 240px; y: 386px; width: 123px; height: 22px; text: "Open Share Folder"; bold: true; font-size: 12px; clicked => { DlgProjects.open-folder(); } }
-    DlgButton { x: 135px; y: 420px; width: 74px; height: 22px; text: "Select"; clicked => { DlgProjects.select(); } }
-    DlgButton { x: 264px; y: 420px; width: 74px; height: 22px; text: "Cancel"; enabled: DlgProjects.cancel-enabled; clicked => { DlgProjects.cancel(); } }
+    DlgButton { x: 20px; y: 394px; width: 119px; height: 30px; text: "New"; icon: Icons.plus; icon-color: Theme.green; clicked => { DlgProjects.new-file(); } }
+    DlgButton { x: 147px; y: 394px; width: 119px; height: 30px; text: "Rename"; icon: Icons.pencil; icon-color: Theme.blue; clicked => { DlgProjects.rename-file(); } }
+    DlgButton { x: 274px; y: 394px; width: 119px; height: 30px; text: "Save as"; icon: Icons.copy; icon-color: Theme.blue; clicked => { DlgProjects.save-as-file(); } }
+    DlgButton { x: 401px; y: 394px; width: 119px; height: 30px; text: "Delete"; icon: Icons.trash; icon-color: Theme.red; clicked => { DlgProjects.delete-file(); } }
+    DlgButton { x: 20px; y: 430px; width: 119px; height: 30px; text: "Export"; icon: Icons.file-export; icon-color: Theme.violet; clicked => { DlgProjects.export-file(); } }
+    DlgButton { x: 147px; y: 430px; width: 119px; height: 30px; text: "Import"; icon: Icons.file-import; icon-color: Theme.violet; clicked => { DlgProjects.import-file(); } }
+    DlgButton { x: 274px; y: 430px; width: 246px; height: 30px; text: "Open Share Folder"; icon: Icons.folder-open; icon-color: Theme.amber; clicked => { DlgProjects.open-folder(); } }
+    Rectangle { x: 20px; y: 468px; width: 500px; height: 1px; background: Theme.border; }
+    DlgButton { x: 136px; y: 478px; width: 130px; height: 34px; primary: true; text: "Select"; icon: Icons.check; clicked => { DlgProjects.select(); } }
+    DlgButton { x: 274px; y: 478px; width: 130px; height: 34px; text: "Cancel"; icon: Icons.x; icon-color: Theme.slate; enabled: DlgProjects.cancel-enabled; clicked => { DlgProjects.cancel(); } }
 }
 
 export global DlgImport {
@@ -97,6 +99,6 @@ export component DlgImportForm inherits ModalFrame {
         double-clicked(row) => { DlgImport.import(); }
         init => { self.take-focus(); }
     }
-    DlgButton { x: 50px; y: 328px; width: 81px; height: 22px; text: "Import"; bold: true; clicked => { DlgImport.import(); } }
-    DlgButton { x: 157px; y: 328px; width: 74px; height: 22px; text: "Cancel"; clicked => { DlgImport.cancel(); } }
+    DlgButton { x: 36px; y: 324px; width: 102px; height: 30px; primary: true; text: "Import"; icon: Icons.file-import; clicked => { DlgImport.import(); } }
+    DlgButton { x: 148px; y: 324px; width: 102px; height: 30px; text: "Cancel"; icon: Icons.x; clicked => { DlgImport.cancel(); } }
 }

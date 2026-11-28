@@ -63,6 +63,10 @@ public:
     // Centres the window on monitor idx (0 when there is no such monitor).
     void center_on_monitor(int idx);
 
+    // A function key (1..12) pressed without modifiers: the main menu's
+    // shortcuts. Return true when it was handled.
+    std::function<bool(int)> on_function_key;
+
     // Mouse position in window logical pixels (for popup menus).
     float mouse_x() const { return m_mouse_x; }
     float mouse_y() const { return m_mouse_y; }

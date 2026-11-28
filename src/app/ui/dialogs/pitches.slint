@@ -1,5 +1,5 @@
 // random_pitch_generator, preview_random_pitches and browse_pitches.
-import { Theme, ModalFrame, ComboBox, CheckBox } from "../widgets.slint";
+import { Theme, Icons, ModalFrame, ComboBox, CheckBox } from "../widgets.slint";
 import { DlgButton, DlgText, DlgPanel, DlgBox, DlgFocus, DlgCheckList, DlgCheckItem, DlgMenuBar } from "common.slint";
 
 export { DlgCheckItem }
@@ -57,7 +57,7 @@ component DlgRandomRow inherits Rectangle {
 export component DlgRandomForm inherits ModalFrame {
     title: "Random Pitch Generator";
     frame-width: 1285px;
-    frame-height: 569px;
+    frame-height: 580px;
     close => { DlgRandom.close(); }
 
     DlgFocus {}
@@ -69,7 +69,7 @@ export component DlgRandomForm inherits ModalFrame {
     }
 
     Rectangle {
-        x: 3px; y: 22px; width: 1279px; height: 551px;
+        x: 3px; y: 24px; width: 1279px; height: 556px;
 
         DlgBox { x: 13px; y: 5px; width: 412px; height: 500px; }
         DlgRandomRow { x: 24px; y: 21px; heading: "background-pattern"; index: 0; items: DlgRandom.pattern; default-y: 26px; }
@@ -112,10 +112,10 @@ export component DlgRandomForm inherits ModalFrame {
             current-index <=> DlgRandom.shadow-prob;
         }
 
-        DlgButton { x: 488px; y: 520px; width: 100px; height: 25px; text: "All random"; bold: true; clicked => { DlgRandom.all-random(); } }
-        DlgButton { x: 600px; y: 520px; width: 100px; height: 25px; text: "All default"; bold: true; clicked => { DlgRandom.all-default(); } }
-        DlgButton { x: 713px; y: 520px; width: 100px; height: 25px; text: "Generate"; bold: true; clicked => { DlgRandom.generate(); } }
-        DlgButton { x: 1208px; y: 520px; width: 60px; height: 25px; text: "Close"; bold: true; clicked => { DlgRandom.close(); } }
+        DlgButton { x: 432px; y: 516px; width: 132px; height: 32px; text: "All random"; icon: Icons.dice-5; icon-color: Theme.violet; clicked => { DlgRandom.all-random(); } }
+        DlgButton { x: 576px; y: 516px; width: 132px; height: 32px; text: "All default"; icon: Icons.restore; icon-color: Theme.teal; clicked => { DlgRandom.all-default(); } }
+        DlgButton { x: 720px; y: 516px; width: 150px; height: 32px; primary: true; text: "Generate"; icon: Icons.wand; clicked => { DlgRandom.generate(); } }
+        DlgButton { x: 1166px; y: 516px; width: 100px; height: 32px; text: "Close"; icon: Icons.x; clicked => { DlgRandom.close(); } }
     }
 }
 
@@ -135,7 +135,7 @@ component DlgPitchRow inherits Rectangle {
         width: 227px;
         height: 294px;
         border-width: 4px;
-        border-color: #0000ff;
+        border-color: Theme.accent;
     }
     for i in 6: Rectangle {
         x: 6px + i * 224px;
@@ -189,7 +189,7 @@ export global DlgPreview {
 export component DlgPreviewForm inherits ModalFrame {
     title: "Preview Random Pitches";
     frame-width: 1349px;
-    frame-height: 436px;
+    frame-height: 438px;
     close => { DlgPreview.close(); }
 
     DlgFocus {}
@@ -205,30 +205,30 @@ export component DlgPreviewForm inherits ModalFrame {
     }
 
     Rectangle {
-        x: 0; y: 22px; width: 1349px; height: 414px;
+        x: 0; y: 24px; width: 1349px; height: 414px;
 
         DlgBox {
-            x: 33px; y: 21px; width: 161px; height: 24px; background: Theme.caption;
+            x: 33px; y: 21px; width: 161px; height: 24px; background: Theme.accent-soft;
             CheckBox { x: 38px; y: 1px; width: 110px; height: 22px; text: "Pitch 1"; checked <=> DlgPreview.pitch1; }
         }
         DlgBox {
-            x: 257px; y: 21px; width: 161px; height: 24px; background: Theme.caption;
+            x: 257px; y: 21px; width: 161px; height: 24px; background: Theme.accent-soft;
             CheckBox { x: 42px; y: 1px; width: 110px; height: 22px; text: "Pitch 2"; checked <=> DlgPreview.pitch2; }
         }
         DlgBox {
-            x: 481px; y: 21px; width: 161px; height: 24px; background: Theme.caption;
+            x: 481px; y: 21px; width: 161px; height: 24px; background: Theme.accent-soft;
             CheckBox { x: 42px; y: 1px; width: 110px; height: 22px; text: "Pitch 3"; checked <=> DlgPreview.pitch3; }
         }
         DlgBox {
-            x: 713px; y: 21px; width: 161px; height: 24px; background: Theme.caption;
+            x: 713px; y: 21px; width: 161px; height: 24px; background: Theme.accent-soft;
             CheckBox { x: 42px; y: 1px; width: 110px; height: 22px; text: "Pitch 4"; checked <=> DlgPreview.pitch4; }
         }
         DlgBox {
-            x: 929px; y: 21px; width: 161px; height: 24px; background: Theme.caption;
+            x: 929px; y: 21px; width: 161px; height: 24px; background: Theme.accent-soft;
             CheckBox { x: 44px; y: 1px; width: 110px; height: 22px; text: "Pitch 5"; checked <=> DlgPreview.pitch5; }
         }
         DlgBox {
-            x: 1153px; y: 21px; width: 161px; height: 24px; background: Theme.caption;
+            x: 1153px; y: 21px; width: 161px; height: 24px; background: Theme.accent-soft;
             CheckBox { x: 20px; y: 1px; width: 138px; height: 22px; text: "Training Pitch"; checked <=> DlgPreview.pitch6; }
         }
 
@@ -240,9 +240,9 @@ export component DlgPreviewForm inherits ModalFrame {
             clicked(i) => { DlgPreview.picked(i); }
         }
 
-        DlgButton { x: 191px; y: 360px; width: 320px; height: 33px; text: "Generate random pitches"; bold: true; font-size: 15px; clicked => { DlgPreview.generate(); } }
-        DlgButton { x: 527px; y: 360px; width: 320px; height: 33px; text: "Return to settings"; bold: true; font-size: 15px; clicked => { DlgPreview.return-to-settings(); } }
-        DlgButton { x: 862px; y: 360px; width: 320px; height: 33px; text: "Close"; bold: true; font-size: 15px; clicked => { DlgPreview.close-button(); } }
+        DlgButton { x: 191px; y: 360px; width: 320px; height: 33px; primary: true; text: "Generate random pitches"; icon: Icons.wand; font-size: 15px; clicked => { DlgPreview.generate(); } }
+        DlgButton { x: 527px; y: 360px; width: 320px; height: 33px; text: "Return to settings"; icon: Icons.arrow-left; font-size: 15px; clicked => { DlgPreview.return-to-settings(); } }
+        DlgButton { x: 862px; y: 360px; width: 320px; height: 33px; text: "Close"; icon: Icons.x; font-size: 15px; clicked => { DlgPreview.close-button(); } }
     }
 }
 
@@ -265,7 +265,7 @@ component DlgMenuItem inherits Rectangle {
     callback clicked();
     height: 24px;
     min-width: label.preferred-width + 24px;
-    background: touch.has-hover ? #cce4f7 : transparent;
+    background: touch.has-hover ? Theme.accent-soft : transparent;
     label := Text { x: 12px; text: root.text; color: Theme.text; font-size: Theme.font; height: 100%; vertical-alignment: center; }
     touch := TouchArea { clicked => { root.clicked(); } }
 }
@@ -303,7 +303,7 @@ export component DlgBrowseForm inherits ModalFrame {
         }
     }
     DlgText { x: 11px; y: 357px; width: 454px; height: 24px; text: "* Mouse right click to copy, swap, paste and paste all pitches"; }
-    DlgButton { x: 1276px; y: 360px; width: 65px; height: 25px; text: "Close"; clicked => { DlgBrowse.close-button(); } }
+    DlgButton { x: 1244px; y: 356px; width: 96px; height: 32px; text: "Close"; icon: Icons.x; clicked => { DlgBrowse.close-button(); } }
 
     popup := PopupWindow {
         x: root.menu-x;

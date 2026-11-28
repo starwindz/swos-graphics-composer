@@ -1,6 +1,6 @@
 // new_pf, rename_pf, save_as_pf, new_ss(_a), rename_ss(_a), save_as_ss(_a),
 // new_pl, rename_pl, save_as_pl: twelve forms with the same two layouts.
-import { Theme, ModalFrame, LineEdit } from "../widgets.slint";
+import { Theme, Icons, ModalFrame, LineEdit } from "../widgets.slint";
 import { DlgBox, DlgButton, DlgText } from "common.slint";
 
 export global DlgName {
@@ -27,7 +27,7 @@ export component DlgNameForm inherits ModalFrame {
         y: 8px;
         width: heading.preferred-width + 8px;
         height: 16px;
-        background: Theme.window;
+        background: Theme.panel;
         heading := DlgText { x: 4px; height: 100%; text: DlgName.group-caption; bold: true; }
     }
     if DlgName.two-fields: Rectangle {
@@ -35,7 +35,8 @@ export component DlgNameForm inherits ModalFrame {
         y: 38px;
         width: 337px;
         height: 27px;
-        background: #e4e4e4;
+        background: Theme.caption;
+        border-radius: 5px;
         border-width: 1px;
         border-color: Theme.border;
         clip: true;
@@ -51,6 +52,6 @@ export component DlgNameForm inherits ModalFrame {
         accepted => { DlgName.ok(); }
         init => { self.focus(); self.select-all(); }
     }
-    DlgButton { x: 96px; y: DlgName.two-fields ? 152px : 112px; width: 105px; height: 30px; text: "OK"; clicked => { DlgName.ok(); } }
-    DlgButton { x: 232px; y: DlgName.two-fields ? 152px : 112px; width: 105px; height: 30px; text: "Cancel"; clicked => { DlgName.cancel(); } }
+    DlgButton { x: 96px; y: DlgName.two-fields ? 152px : 112px; width: 105px; height: 30px; primary: true; text: "OK"; icon: Icons.check; clicked => { DlgName.ok(); } }
+    DlgButton { x: 232px; y: DlgName.two-fields ? 152px : 112px; width: 105px; height: 30px; text: "Cancel"; icon: Icons.x; clicked => { DlgName.cancel(); } }
 }

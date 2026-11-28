@@ -2,114 +2,23 @@
 import { Theme } from "theme.slint";
 import { FrameworkLayer, Messages, Wait } from "framework.slint";
 import { ListRow } from "widgets.slint";
-import { MainView, MainActions, MainState, MainMenu, MainSprites, MainPitch, MainPopup, MainDebug } from "main/main_view.slint";
+import { MainView, MainActions, MainState, MainMenu, MainSprites, MainPitch, MainPopup, MainDebug, AppMenu } from "main/main_view.slint";
 import { DialogLayer } from "dialogs/dialogs.slint";
 
 export { Messages, Wait, ListRow }
 // Main-window globals used from C++ are re-exported here by name.
-export { MainActions, MainState, MainMenu, MainSprites, MainPitch, MainPopup, MainDebug }
+export { MainActions, MainState, MainMenu, MainSprites, MainPitch, MainPopup, MainDebug, AppMenu }
 // (Slint allows a single `export *`, used for the dialogs below.)
 export * from "dialogs/dialogs.slint";
 
 export component MainWindow inherits Window {
     title: MainState.caption;
+    default-font-family: Theme.family;
     default-font-size: Theme.font;
     background: Theme.window;
-    preferred-width: 1349px;
-    preferred-height: 640px;
-    // The main menu (menuMain). Invisible items of the .dfm are left out.
-    // Check marks are part of the titles: Slint's own indicator does not show.
-    MenuBar {
-        Menu {
-            title: "Project";
-            MenuItem { title: "Management"; shortcut: @keys(F1); activated => { MainActions.command("mnu-project-management"); } }
-            MenuItem { title: "Save"; shortcut: @keys(F2); activated => { MainActions.command("mnu-save-project"); } }
-            MenuItem { title: "Random Pitch Generator"; shortcut: @keys(F9); activated => { MainActions.command("mnu-random-pitch"); } }
-            MenuSeparator { }
-            MenuItem { title: "Quit"; activated => { MainActions.command("mnu-quit"); } }
-        }
-        Menu {
-            title: "Option";
-            MenuItem { title: (MainMenu.open-folder-after ? "\u{2022}  " : "    ") + "Open output folder after creating and publishing"; activated => { MainActions.command("mnu-open-folder-after"); } }
-            Menu {
-                title: "Pixel editor";
-                Menu {
-                    title: "Program";
-                    MenuItem { title: (MainMenu.gimp ? "\u{2022}  " : "    ") + "GIMP"; activated => { MainActions.command("mnu-gimp"); } }
-                    MenuItem { title: (MainMenu.usenti ? "\u{2022}  " : "    ") + "Usenti"; activated => { MainActions.command("mnu-usenti"); } }
-                    MenuItem { title: (MainMenu.photoshop ? "\u{2022}  " : "    ") + "Photoshop"; activated => { MainActions.command("mnu-photoshop"); } }
-                }
-                Menu {
-                    title: "Grid spacing";
-                    MenuItem { title: (MainMenu.spacing-on ? "\u{2022}  " : "    ") + "On"; activated => { MainActions.command("mnu-grid-spacing-on"); } }
-                    MenuItem { title: (MainMenu.spacing-off ? "\u{2022}  " : "    ") + "Off"; activated => { MainActions.command("mnu-grid-spacing-off"); } }
-                }
-                Menu {
-                    title: "Grid snap";
-                    MenuItem { title: (MainMenu.snap-on ? "\u{2022}  " : "    ") + "On"; activated => { MainActions.command("mnu-grid-snap-on"); } }
-                    MenuItem { title: (MainMenu.snap-off ? "\u{2022}  " : "    ") + "Off"; activated => { MainActions.command("mnu-grid-snap-off"); } }
-                }
-            }
-            MenuSeparator { }
-            Menu {
-                title: "Display monitor";
-                MenuItem { title: (MainMenu.monitor1 ? "\u{2022}  " : "    ") + "1st"; activated => { MainActions.command("mnu-monitor-1"); } }
-                MenuItem { title: (MainMenu.monitor2 ? "\u{2022}  " : "    ") + "2nd"; activated => { MainActions.command("mnu-monitor-2"); } }
-            }
-            MenuItem { title: (MainMenu.maximize ? "\u{2022}  " : "    ") + "Maximize window when program starts up"; activated => { MainActions.command("mnu-maximize"); } }
-            MenuSeparator { }
-            MenuItem { title: "Adjust shadow color of current component to background "; enabled: MainMenu.adjust-color-enabled; activated => { MainActions.command("mnu-adjust-color"); } }
-            MenuItem { title: "Adjust shadow color of all components to background"; activated => { MainActions.command("mnu-adjust-color-all"); } }
-        }
-        Menu {
-            title: "Create";
-            MenuItem { title: "Create and transfer to DLC"; shortcut: @keys(F5); activated => { MainActions.command("mnu-publish"); } }
-            MenuSeparator { }
-            MenuItem { title: "Open output folder"; shortcut: @keys(F10); activated => { MainActions.command("mnu-open-output"); } }
-        }
-        Menu {
-            title: "Help";
-            Menu {
-                title: "Tutorial";
-                Menu {
-                    title: "Introduction";
-                    MenuItem { title: "General Program Information"; activated => { MainActions.command("tutorial-0"); } }
-                    MenuItem { title: "Basic Concept"; activated => { MainActions.command("tutorial-1"); } }
-                }
-                Menu {
-                    title: "User Interface";
-                    MenuItem { title: "Program Screen Layout and Buttons"; activated => { MainActions.command("tutorial-2"); } }
-                    MenuItem { title: "Pull-down Menu"; activated => { MainActions.command("tutorial-3"); } }
-                }
-                Menu {
-                    title: "Pitch Components";
-                    MenuItem { title: "pattern-1"; activated => { MainActions.command("tutorial-4"); } }
-                    MenuItem { title: "pattern-2"; activated => { MainActions.command("tutorial-5"); } }
-                    MenuItem { title: "pattern-3"; activated => { MainActions.command("tutorial-6"); } }
-                    MenuItem { title: "pitch-lines"; activated => { MainActions.command("tutorial-7"); } }
-                    MenuItem { title: "outer-1"; activated => { MainActions.command("tutorial-8"); } }
-                    MenuItem { title: "outer-2"; activated => { MainActions.command("tutorial-9"); } }
-                    MenuItem { title: "adboards"; activated => { MainActions.command("tutorial-10"); } }
-                    MenuItem { title: "benches"; activated => { MainActions.command("tutorial-11"); } }
-                    MenuItem { title: "coaching-lines"; activated => { MainActions.command("tutorial-12"); } }
-                    MenuItem { title: "bench-staffs"; activated => { MainActions.command("tutorial-13"); } }
-                    MenuItem { title: "goal-net"; activated => { MainActions.command("tutorial-14"); } }
-                    MenuItem { title: "crowd"; activated => { MainActions.command("tutorial-15"); } }
-                    MenuItem { title: "staffs-top"; activated => { MainActions.command("tutorial-16"); } }
-                    MenuItem { title: "staffs-bottom"; activated => { MainActions.command("tutorial-17"); } }
-                    MenuItem { title: "roof"; activated => { MainActions.command("tutorial-18"); } }
-                    MenuItem { title: "additional"; activated => { MainActions.command("tutorial-19"); } }
-                    MenuItem { title: "shadow"; activated => { MainActions.command("tutorial-20"); } }
-                }
-                Menu {
-                    title: "Component Pixel Editing";
-                    MenuItem { title: "Editing with Usenti"; activated => { MainActions.command("tutorial-21"); } }
-                    MenuItem { title: "Editing with GIMP"; activated => { MainActions.command("tutorial-22"); } }
-                }
-            }
-            MenuItem { title: "About"; activated => { MainActions.command("mnu-about"); } }
-        }
-    }
+    preferred-width: 1360px;
+    preferred-height: 770px;
+    // The menu bar is part of MainView (main/chrome.slint and main/menu.slint).
     MainView { width: 100%; height: 100%; }
     DialogLayer { width: 100%; height: 100%; }
     FrameworkLayer { width: 100%; height: 100%; }

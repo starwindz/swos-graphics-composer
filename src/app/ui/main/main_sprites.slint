@@ -1,62 +1,78 @@
 // The tabs "Default Sprites", "Sprites" (Amiga) and "Sprites" (PC).
-import { Theme, SButton, Caption, GList, ImageView, ListRow } from "../widgets.slint";
+import { Theme, Icons, SButton, Card, GList, ImageView, ListRow } from "../widgets.slint";
 import { MainActions, MainState, MainSprites } from "main_state.slint";
 import { MainCombo, MainScales } from "main_common.slint";
 
 export component MainDefaultSpritesPage inherits Rectangle {
-    GList {
-        x: 5px;
-        y: 5px;
-        width: 719px;
-        height: parent.height - 52px;
-        headers: ["start", "end", "count", "width", "height", "cols", "rows", "folder", "sub folder (sprite sheet name)", "selected file"];
-        widths: [50px, 50px, 48px, 50px, 55px, 50px, 50px, 75px, 245px, 0px];
-        grid-lines: true;
-        key-activates: false;
-        rows: MainSprites.default-rows;
-        current <=> MainSprites.default-current;
-        clicked(r) => { MainActions.list-moved(0, r); }
-        moved-to(r) => { MainActions.list-moved(0, r); }
-        double-clicked(r) => { MainActions.list-double-clicked(0, r); }
+    list-card := Card {
+        x: 10px;
+        y: 10px;
+        width: 780px;
+        height: parent.height - 20px;
+        title: "Default Sprite Sheets";
+        icon: Icons.list-check;
+        GList {
+            x: 7px;
+            y: 41px;
+            width: 766px;
+            height: parent.height - 41px - 52px;
+            headers: ["start", "end", "count", "width", "height", "cols", "rows", "folder", "sub folder (sprite sheet name)", "selected file"];
+            widths: [55px, 55px, 55px, 55px, 62px, 52px, 52px, 90px, 282px, 0px];
+            grid-lines: true;
+            key-activates: false;
+            rows: MainSprites.default-rows;
+            current <=> MainSprites.default-current;
+            clicked(r) => { MainActions.list-moved(0, r); }
+            moved-to(r) => { MainActions.list-moved(0, r); }
+            double-clicked(r) => { MainActions.list-double-clicked(0, r); }
+        }
+        SButton { x: 120px; y: parent.height - 43px; width: 240px; height: 34px; primary: true; text: "Create a Sprite Sheet"; icon: Icons.plus; clicked => { MainActions.command("create-sheet"); } }
+        SButton { x: 420px; y: parent.height - 43px; width: 240px; height: 34px; text: "Create all Sprite Sheets"; icon: Icons.stack-2; icon-color: Theme.green; clicked => { MainActions.command("create-all-sheets"); } }
     }
-    SButton { x: 89px; y: parent.height - 32px; width: 209px; height: 22px; text: "Create a Sprite Sheet"; clicked => { MainActions.command("create-sheet"); } }
-    SButton { x: 401px; y: parent.height - 32px; width: 209px; height: 22px; text: "Create all Sprite Sheets"; clicked => { MainActions.command("create-all-sheets"); } }
-    ImageView {
-        x: 730px;
-        y: 1px;
-        width: parent.width - 731px;
-        height: parent.height - 2px;
-        align-top-left: true;
-        source: MainSprites.default-preview;
+    Card {
+        x: 800px;
+        y: 10px;
+        width: parent.width - 810px;
+        height: parent.height - 20px;
+        title: "Preview";
+        icon: Icons.eye;
+        ImageView {
+            x: 7px;
+            y: 41px;
+            width: parent.width - 14px;
+            height: parent.height - 48px;
+            align-top-left: true;
+            source: MainSprites.default-preview;
+        }
     }
 }
 
 // The eight buttons below a sprite sheet file list.
 component MainSheetButtons inherits Rectangle {
     in property <string> suffix;   // "" or "-amiga"
-    width: 318px;
-    height: 61px;
-    for b in [
-        { text: "New", id: "ss-new", x: 7px, y: 4px },
-        { text: "Rename", id: "ss-rename", x: 84px, y: 4px },
-        { text: "Save as", id: "ss-save-as", x: 162px, y: 4px },
-        { text: "Delete", id: "ss-delete", x: 241px, y: 4px },
-        { text: "Edit", id: "ss-edit", x: 7px, y: 33px },
-        { text: "Refresh", id: "ss-refresh", x: 84px, y: 33px },
-        { text: "Open folder", id: "ss-open-folder", x: 162px, y: 33px },
-        { text: "Convert", id: "ss-convert", x: 241px, y: 33px }
+    width: 326px;
+    height: 98px;
+    for b[i] in [
+        { text: "New", id: "ss-new", icon: Icons.plus, tint: Theme.green },
+        { text: "Rename", id: "ss-rename", icon: Icons.pencil, tint: Theme.blue },
+        { text: "Save as", id: "ss-save-as", icon: Icons.copy, tint: Theme.blue },
+        { text: "Delete", id: "ss-delete", icon: Icons.trash, tint: Theme.red },
+        { text: "Edit", id: "ss-edit", icon: Icons.brush, tint: Theme.violet },
+        { text: "Refresh", id: "ss-refresh", icon: Icons.refresh, tint: Theme.teal },
+        { text: "Open folder", id: "ss-open-folder", icon: Icons.folder-open, tint: Theme.amber },
+        { text: "Convert", id: "ss-convert", icon: Icons.replace, tint: Theme.green }
     ]: SButton {
-        x: b.x;
-        y: b.y;
-        width: 75px;
-        height: 22px;
+        x: mod(i, 4) * 82.5px;
+        y: floor(i / 4) * 51px;
+        width: 78.5px;
+        height: 47px;
+        stacked: true;
+        font-size: 12px;
         text: b.text;
+        icon: b.icon;
+        icon-color: b.tint;
         clicked => { MainActions.command(b.id + root.suffix); }
     }
-}
-
-component MainPreviewHeader inherits Caption {
-    text: "Preview";
 }
 
 export component MainSpritesPage inherits Rectangle {
@@ -66,81 +82,98 @@ export component MainSpritesPage inherits Rectangle {
     }
 
     // Sprite sheet list
-    Caption { x: 6px; y: 6px; width: 403px; text: "Sprite Sheet List"; }
-    GList {
-        x: 6px;
-        y: 30px;
-        width: 403px;
-        height: parent.height - 78px;
-        headers: ["folder", "sub folder", "selected file"];
-        widths: [75px, 175px, 138px];
-        grid-lines: true;
-        frame-current: true;
-        rows: MainSprites.setup-rows;
-        current <=> MainSprites.setup-current;
-        clicked(r) => { MainActions.list-clicked(3, r); }
-        right-clicked(r) => { MainActions.list-moved(3, r); }
+    Card {
+        x: 10px;
+        y: 10px;
+        width: 460px;
+        height: parent.height - 20px;
+        title: "Sprite Sheet List";
+        icon: Icons.stack-2;
+        GList {
+            x: 7px;
+            y: 41px;
+            width: 446px;
+            height: parent.height - 41px - 52px;
+            headers: ["folder", "sub folder", "selected file"];
+            widths: [80px, 200px, 164px];
+            grid-lines: true;
+            frame-current: true;
+            rows: MainSprites.setup-rows;
+            current <=> MainSprites.setup-current;
+            clicked(r) => { MainActions.list-clicked(3, r); }
+            right-clicked(r) => { MainActions.list-moved(3, r); }
+        }
+        SButton { x: 90px; y: parent.height - 43px; width: 280px; height: 34px; primary: true; text: "Create all sprites .dat files"; icon: Icons.package; clicked => { MainActions.command("create-all-dat"); } }
     }
-    SButton { x: 82px; y: parent.height - 35px; width: 251px; height: 22px; text: "Create all sprites .dat files"; clicked => { MainActions.command("create-all-dat"); } }
 
     // Sprite sheet files
-    Caption { x: 419px; y: 6px; width: 314px; text: MainSprites.files-caption; }
-    sheet-files := GList {
-        x: 419px;
-        y: 30px;
-        width: 314px;
-        height: parent.height - 96px;
-        rows: MainSprites.files;
-        current <=> MainSprites.file-current;
-        clicked(r) => { MainActions.list-clicked(4, r); }
-        right-clicked(r) => { MainActions.list-moved(4, r); }
-        hovered(r) => { self.take-focus(); }
+    Card {
+        x: 480px;
+        y: 10px;
+        width: 340px;
+        height: parent.height - 20px;
+        title: MainSprites.files-caption;
+        icon: Icons.photo;
+        sheet-files := GList {
+            x: 7px;
+            y: 41px;
+            width: 326px;
+            height: parent.height - 41px - 112px;
+            rows: MainSprites.files;
+            current <=> MainSprites.file-current;
+            clicked(r) => { MainActions.list-clicked(4, r); }
+            right-clicked(r) => { MainActions.list-moved(4, r); }
+            hovered(r) => { self.take-focus(); }
+        }
+        MainSheetButtons { x: 7px; y: parent.height - 106px; }
     }
-    MainSheetButtons { x: 417px; y: parent.height - 63px; }
 
     // Preview
-    MainPreviewHeader {
-        x: 741px;
-        y: 4px;
-        width: parent.width - 745px;
-        Text { x: parent.width - 168px; text: "Image Scale"; color: Theme.text; font-size: Theme.font; vertical-alignment: center; height: 100%; }
+    Card {
+        x: 830px;
+        y: 10px;
+        width: parent.width - 840px;
+        height: parent.height - 20px;
+        title: "Preview";
+        icon: Icons.eye;
+        Text { x: parent.width - 188px; y: 1px; height: 34px; text: "Image Scale"; color: Theme.text-dim; font-size: Theme.font; vertical-alignment: center; }
         MainCombo {
-            x: parent.width - 80px;
-            y: 1px;
-            width: 78px;
+            x: parent.width - 103px;
+            y: 3px;
+            width: 96px;
             model: MainScales.items;
             current-index <=> MainSprites.scale-index;
             selected => { MainActions.combo("sheet-scale", self.current-index); }
         }
-    }
-    ImageView {
-        x: 741px;
-        y: 28px;
-        width: parent.width - 745px;
-        height: parent.height - 32px;
-        align-top-left: true;
-        wheel-zoom: true;
-        source: MainSprites.preview;
-        zoom: MainSprites.zoom;
-        private property <length> drag-x;
-        private property <length> drag-y;
-        private property <bool> dragging;
-        pressed(ix, iy, button, wx, wy) => {
-            self.drag-x = wx - self.absolute-position.x;
-            self.drag-y = wy - self.absolute-position.y;
-            self.dragging = true;
-        }
-        released => { self.dragging = false; }
-        moved(ix, iy, vx, vy) => {
-            if (self.dragging) {
-                self.scroll-x = self.shown-scroll-x;
-                self.scroll-y = self.shown-scroll-y;
-                self.scroll-by(self.drag-x - vx, self.drag-y - vy);
-                self.drag-x = vx;
-                self.drag-y = vy;
+        ImageView {
+            x: 7px;
+            y: 41px;
+            width: parent.width - 14px;
+            height: parent.height - 48px;
+            align-top-left: true;
+            wheel-zoom: true;
+            source: MainSprites.preview;
+            zoom: MainSprites.zoom;
+            private property <length> drag-x;
+            private property <length> drag-y;
+            private property <bool> dragging;
+            pressed(ix, iy, button, wx, wy) => {
+                self.drag-x = wx - self.absolute-position.x;
+                self.drag-y = wy - self.absolute-position.y;
+                self.dragging = true;
             }
+            released => { self.dragging = false; }
+            moved(ix, iy, vx, vy) => {
+                if (self.dragging) {
+                    self.scroll-x = self.shown-scroll-x;
+                    self.scroll-y = self.shown-scroll-y;
+                    self.scroll-by(self.drag-x - vx, self.drag-y - vy);
+                    self.drag-x = vx;
+                    self.drag-y = vy;
+                }
+            }
+            wheel(delta) => { MainActions.wheel(0, delta); }
         }
-        wheel(delta) => { MainActions.wheel(0, delta); }
     }
 }
 
@@ -150,77 +183,94 @@ export component MainSpritesAmigaPage inherits Rectangle {
         if (self.visible && MainState.focus-target == 2) { amiga-files.take-focus(); }
     }
 
-    Caption { x: 6px; y: 6px; width: 403px; text: "Sprite Sheet List"; }
-    GList {
-        x: 6px;
-        y: 30px;
-        width: 403px;
-        height: parent.height - 78px;
-        headers: ["folder", "sub folder", "selected file"];
-        widths: [75px, 175px, 138px];
-        grid-lines: true;
-        frame-current: true;
-        key-activates: false;
-        rows: MainSprites.amiga-setup-rows;
-        current <=> MainSprites.amiga-setup-current;
-        clicked(r) => { MainActions.list-clicked(1, r); }
-        moved-to(r) => { MainActions.list-moved(1, r); }
-        right-clicked(r) => { MainActions.list-moved(1, r); }
+    Card {
+        x: 10px;
+        y: 10px;
+        width: 460px;
+        height: parent.height - 20px;
+        title: "Sprite Sheet List";
+        icon: Icons.stack-2;
+        GList {
+            x: 7px;
+            y: 41px;
+            width: 446px;
+            height: parent.height - 41px - 52px;
+            headers: ["folder", "sub folder", "selected file"];
+            widths: [80px, 200px, 164px];
+            grid-lines: true;
+            frame-current: true;
+            key-activates: false;
+            rows: MainSprites.amiga-setup-rows;
+            current <=> MainSprites.amiga-setup-current;
+            clicked(r) => { MainActions.list-clicked(1, r); }
+            moved-to(r) => { MainActions.list-moved(1, r); }
+            right-clicked(r) => { MainActions.list-moved(1, r); }
+        }
+        SButton { x: 90px; y: parent.height - 43px; width: 280px; height: 34px; primary: true; text: "Create all sprites .raw files"; icon: Icons.package; clicked => { MainActions.command("create-all-raw"); } }
     }
-    SButton { x: 82px; y: parent.height - 35px; width: 251px; height: 22px; text: "Create all sprites .raw files"; clicked => { MainActions.command("create-all-raw"); } }
 
-    Caption { x: 419px; y: 6px; width: 314px; text: MainSprites.amiga-files-caption; }
-    amiga-files := GList {
-        x: 419px;
-        y: 30px;
-        width: 314px;
-        height: parent.height - 96px;
-        rows: MainSprites.amiga-files;
-        current <=> MainSprites.amiga-file-current;
-        clicked(r) => { MainActions.list-clicked(2, r); }
-        right-clicked(r) => { MainActions.list-moved(2, r); }
-        hovered(r) => { self.take-focus(); }
+    Card {
+        x: 480px;
+        y: 10px;
+        width: 340px;
+        height: parent.height - 20px;
+        title: MainSprites.amiga-files-caption;
+        icon: Icons.photo;
+        amiga-files := GList {
+            x: 7px;
+            y: 41px;
+            width: 326px;
+            height: parent.height - 41px - 112px;
+            rows: MainSprites.amiga-files;
+            current <=> MainSprites.amiga-file-current;
+            clicked(r) => { MainActions.list-clicked(2, r); }
+            right-clicked(r) => { MainActions.list-moved(2, r); }
+            hovered(r) => { self.take-focus(); }
+        }
+        MainSheetButtons { x: 7px; y: parent.height - 106px; suffix: "-amiga"; }
     }
-    MainSheetButtons { x: 417px; y: parent.height - 63px; suffix: "-amiga"; }
 
-    MainPreviewHeader {
-        x: 741px;
-        y: 4px;
-        width: parent.width - 745px;
-        Text { x: parent.width - 168px; text: "Image Scale"; color: Theme.text; font-size: Theme.font; vertical-alignment: center; height: 100%; }
+    Card {
+        x: 830px;
+        y: 10px;
+        width: parent.width - 840px;
+        height: parent.height - 20px;
+        title: "Preview";
+        icon: Icons.eye;
+        Text { x: parent.width - 188px; y: 1px; height: 34px; text: "Image Scale"; color: Theme.text-dim; font-size: Theme.font; vertical-alignment: center; }
         MainCombo {
-            x: parent.width - 80px;
-            y: 1px;
-            width: 78px;
+            x: parent.width - 103px;
+            y: 3px;
+            width: 96px;
             model: MainScales.items;
             current-index <=> MainSprites.amiga-scale-index;
             selected => { MainActions.combo("amiga-sheet-scale", self.current-index); }
         }
-    }
-    ImageView {
-        x: 741px;
-        y: 28px;
-        width: parent.width - 745px;
-        height: parent.height - 32px;
-        align-top-left: true;
-        source: MainSprites.amiga-preview;
-        zoom: MainSprites.amiga-zoom;
-        private property <length> drag-x;
-        private property <length> drag-y;
-        private property <bool> dragging;
-        pressed(ix, iy, button, wx, wy) => {
-            self.drag-x = wx - self.absolute-position.x;
-            self.drag-y = wy - self.absolute-position.y;
-            self.dragging = true;
-        }
-        released => { self.dragging = false; }
-        moved(ix, iy, vx, vy) => {
-            if (self.dragging) {
-                self.scroll-x = self.shown-scroll-x;
-                self.scroll-y = self.shown-scroll-y;
-                self.scroll-by(self.drag-x - vx, self.drag-y - vy);
-                self.drag-x = vx;
-                self.drag-y = vy;
+        ImageView {
+            x: 7px;
+            y: 41px;
+            width: parent.width - 14px;
+            height: parent.height - 48px;
+            align-top-left: true;
+            source: MainSprites.amiga-preview;
+            zoom: MainSprites.amiga-zoom;
+            private property <length> drag-x;
+            private property <length> drag-y;
+            private property <bool> dragging;
+            pressed(ix, iy, button, wx, wy) => {
+                self.drag-x = wx - self.absolute-position.x;
+                self.drag-y = wy - self.absolute-position.y;
+                self.dragging = true;
+            }
+            released => { self.dragging = false; }
+            moved(ix, iy, vx, vy) => {
+                if (self.dragging) {
+                    self.scroll-x = self.shown-scroll-x;
+                    self.scroll-y = self.shown-scroll-y;
+                    self.scroll-by(self.drag-x - vx, self.drag-y - vy);
+                    self.drag-x = vx;
+                    self.drag-y = vy;
+                }
             }
         }
     }

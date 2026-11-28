@@ -174,6 +174,10 @@ void App::debug_script()
         in >> name;
         namespace keys = slint::platform::key_codes;
         slint::SharedString text;
+        if (name.size() > 1 && name[0] == 'F' && on_function_key &&
+            on_function_key(gc::str_to_int(name.substr(1)))) {
+            return;
+        }
         if (name.size() > 1 && name[0] == 'F') {
             const char32_t code = 0xF704 + gc::str_to_int(name.substr(1)) - 1;
             const char utf8[3] = {static_cast<char>(0xE0 | (code >> 12)),
@@ -230,6 +234,11 @@ void App::step(bool may_wait)
             (event.key.mod & SDL_KMOD_ALT)) {
             m_window.toggle_fullscreen();
             m_adapter.sync_size();
+        } else if (event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat &&
+                   !(event.key.mod & (SDL_KMOD_CTRL | SDL_KMOD_ALT | SDL_KMOD_SHIFT)) &&
+                   event.key.key >= SDLK_F1 && event.key.key <= SDLK_F12 && on_function_key &&
+                   on_function_key(static_cast<int>(event.key.key - SDLK_F1) + 1)) {
+            // a menu shortcut
         } else {
             m_adapter.handle_sdl_event(event);
         }

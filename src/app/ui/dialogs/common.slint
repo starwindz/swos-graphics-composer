@@ -1,49 +1,17 @@
 // Small widgets shared by the dialogs. The Delphi dialogs used Consolas.
-import { Theme, ComboBox } from "../widgets.slint";
+import { Theme, Icons, ComboBox, SButton } from "../widgets.slint";
 import { ScrollView } from "std-widgets.slint";
 
-// A TSpeedButton with the dialog fonts.
-export component DlgButton inherits Rectangle {
-    in property <string> text;
-    in property <bool> enabled: true;
-    in property <bool> bold: false;
-    in property <length> font-size: Theme.font;
-    in property <image> glyph;
-    in property <bool> has-glyph: false;
-    callback clicked();
-    height: Theme.button-height;
-    border-width: 1px;
-    border-color: Theme.border;
-    border-radius: 3px;
-    background: !root.enabled ? #e8e8e8 : touch.pressed ? #cce4f7 : touch.has-hover ? #e5f1fb : #fdfdfd;
-    HorizontalLayout {
-        alignment: center;
-        spacing: 4px;
-        if root.has-glyph: VerticalLayout {
-            alignment: center;
-            Image { source: root.glyph; width: 64px; height: 64px; opacity: root.enabled ? 1 : 0.4; }
-        }
-        Text {
-            text: root.text;
-            color: root.enabled ? Theme.text : Theme.text-dim;
-            font-family: Theme.mono;
-            font-size: root.font-size;
-            font-weight: root.bold ? 700 : 400;
-            vertical-alignment: center;
-        }
-    }
-    touch := TouchArea {
-        enabled: root.enabled;
-        clicked => { root.clicked(); }
-    }
+// A TSpeedButton in a dialog: the shared button, at any size.
+export component DlgButton inherits SButton {
+    min-width: 0px;
 }
 
 export component DlgText inherits Text {
     in property <bool> bold: false;
     color: Theme.text;
-    font-family: Theme.mono;
     font-size: Theme.font;
-    font-weight: self.bold ? 700 : 400;
+    font-weight: self.bold ? 600 : 400;
     vertical-alignment: center;
 }
 
@@ -52,13 +20,15 @@ export component DlgPanel inherits Rectangle {
     in property <string> text;
     in property <bool> bold: false;
     in property <length> font-size: Theme.font;
-    background: Theme.caption;
+    background: Theme.accent-soft;
     border-width: 1px;
-    border-color: Theme.border;
+    border-color: Theme.accent-soft-2;
+    border-radius: 5px;
     DlgText {
         text: root.text;
-        bold: root.bold;
-        font-size: root.font-size;
+        bold: true;
+        color: Theme.accent-pressed;
+        font-size: root.font-size < 13px ? 13px : root.font-size;
         width: 100%;
         height: 100%;
         horizontal-alignment: center;
@@ -68,9 +38,10 @@ export component DlgPanel inherits Rectangle {
 
 // The bevelled area of a TPanel / TGroupBox without a caption.
 export component DlgBox inherits Rectangle {
+    background: Theme.panel;
     border-width: 1px;
     border-color: Theme.border;
-    border-radius: 2px;
+    border-radius: 8px;
 }
 
 // Gives a dialog without input fields the keyboard focus, so that keys do not
@@ -94,9 +65,10 @@ export component DlgCheckList inherits Rectangle {
     in property <bool> enabled: true;
     private property <int> current: -1;
     callback toggled(int);
-    background: root.enabled ? Theme.field : #ececec;
+    background: root.enabled ? Theme.field : #f1f3f6;
     border-width: 1px;
     border-color: Theme.border;
+    border-radius: 5px;
     ScrollView {
         x: 1px;
         y: 1px;
@@ -119,16 +91,17 @@ export component DlgCheckList inherits Rectangle {
                 y: 2px;
                 width: 13px;
                 height: 13px;
-                border-width: 1px;
-                border-color: root.enabled ? #505050 : #a0a0a0;
-                background: root.enabled ? white : #e4e4e4;
+                border-width: 1.5px;
+                border-radius: 3px;
+                border-color: !root.enabled ? #c3cad4 : item.checked ? Theme.accent : #8492a6;
+                background: item.checked ? (root.enabled ? Theme.accent : #b7c3d3) : root.enabled ? white : #eef0f3;
                 if item.checked: Path {
                     width: 100%;
                     height: 100%;
                     viewbox-width: 13;
                     viewbox-height: 13;
                     commands: "M 3 6 L 5.5 9 L 10 3.5";
-                    stroke: root.enabled ? #101010 : #909090;
+                    stroke: white;
                     stroke-width: 2px;
                     fill: transparent;
                 }
@@ -166,7 +139,7 @@ export component DlgTrackBar inherits Rectangle {
         y: 8px;
         width: root.span;
         height: 3px;
-        background: #c8c8c8;
+        background: Theme.border-strong;
     }
     for i in root.maximum - root.minimum + 1: Rectangle {
         x: root.inset + root.span * (i / (root.maximum - root.minimum)) - 0.5px;
@@ -198,34 +171,48 @@ export component DlgMenuBar inherits Rectangle {
     in property <[string]> items;
     in property <[string]> shortcuts;
     callback activated(int);
-    height: 22px;
-    background: #fbfbfb;
+    height: 24px;
+    background: Theme.bar;
     Rectangle {
-        x: 2px;
-        width: caption.preferred-width + 16px;
-        height: 100%;
-        background: touch.has-hover ? #e5f1fb : transparent;
-        caption := Text { text: root.title; color: Theme.text; font-size: Theme.font; width: 100%; height: 100%; horizontal-alignment: center; vertical-alignment: center; }
+        x: 4px;
+        y: 1px;
+        width: heading.preferred-width + 14px;
+        height: parent.height - 2px;
+        border-radius: 5px;
+        background: touch.has-hover ? Theme.accent-soft : transparent;
+        heading := HorizontalLayout {
+            alignment: center;
+            padding-left: 8px;
+            padding-right: 8px;
+            spacing: 6px;
+            VerticalLayout {
+                alignment: center;
+                Image { width: 16px; height: 16px; source: Icons.menu-2; colorize: Theme.accent; }
+            }
+            Text { text: root.title; color: Theme.text; font-size: Theme.font-title; vertical-alignment: center; }
+        }
         touch := TouchArea { clicked => { menu.show(); } }
     }
     menu := PopupWindow {
-        x: 2px;
-        y: 22px;
+        x: 4px;
+        y: 25px;
         Rectangle {
-            background: #f9f9f9;
+            background: #ffffff;
             border-width: 1px;
-            border-color: Theme.border;
-            drop-shadow-blur: 6px;
-            drop-shadow-color: #00000060;
+            border-color: Theme.border-strong;
+            border-radius: 8px;
+            drop-shadow-blur: 8px;
+            drop-shadow-color: #00000050;
             VerticalLayout {
-                padding: 2px;
+                padding: 5px;
                 for item[i] in root.items: Rectangle {
-                    height: 24px;
-                    min-width: 220px;
-                    background: item-touch.has-hover ? #cce4f7 : transparent;
-                    Text { x: 10px; text: item; color: Theme.text; font-size: Theme.font; height: 100%; vertical-alignment: center; }
+                    height: 32px;
+                    min-width: 260px;
+                    border-radius: 5px;
+                    background: item-touch.has-hover ? Theme.accent-soft : transparent;
+                    Text { x: 12px; text: item; color: Theme.text; font-size: Theme.font-menu; height: 100%; vertical-alignment: center; }
                     Text {
-                        x: parent.width - self.width - 10px;
+                        x: parent.width - self.width - 12px;
                         text: i < root.shortcuts.length ? root.shortcuts[i] : "";
                         color: Theme.text-dim;
                         font-size: Theme.font;

@@ -1,68 +1,126 @@
-// The client area of the main form: the page control and the popup menus.
-import { Theme, SButton, ImageView, TextEdit } from "../widgets.slint";
+// The main window below nothing: menu strip, tool bar, page control, status bar.
+import { Theme, Icons, SButton, ImageView, TextEdit, Card } from "../widgets.slint";
 import { MainActions, MainState, MainMenu, MainSprites, MainPitch, MainPopup, MainDebug } from "main_state.slint";
 import { MainTab, MainPitchTab } from "main_common.slint";
 import { MainDefaultSpritesPage, MainSpritesPage, MainSpritesAmigaPage } from "main_sprites.slint";
 import { MainPitchesPage } from "main_pitches.slint";
+import { MenuStrip, ToolBar, StatusBar } from "chrome.slint";
+import { MenuLayer, AppMenu } from "menu.slint";
 
-export { MainActions, MainState, MainMenu, MainSprites, MainPitch, MainPopup, MainDebug }
+export { MainActions, MainState, MainMenu, MainSprites, MainPitch, MainPopup, MainDebug, AppMenu }
 
 component MainDebugPage inherits Rectangle {
-    TextEdit {
-        x: 8px;
-        y: 16px;
-        width: parent.width - 196px;
-        height: parent.height - 32px;
-        read-only: true;
-        wrap: no-wrap;
-        text: MainDebug.memo;
-        visible: MainDebug.picture.width == 0;
+    Card {
+        x: 10px;
+        y: 10px;
+        width: parent.width - 260px;
+        height: parent.height - 20px;
+        title: "Debug output";
+        icon: Icons.bug;
+        TextEdit {
+            x: 8px;
+            y: 42px;
+            width: parent.width - 16px;
+            height: parent.height - 50px;
+            read-only: true;
+            wrap: no-wrap;
+            text: MainDebug.memo;
+            visible: MainDebug.picture.width == 0;
+        }
+        if MainDebug.picture.width > 0: ImageView {
+            x: 8px;
+            y: 42px;
+            width: parent.width - 16px;
+            height: parent.height - 50px;
+            align-top-left: true;
+            source: MainDebug.picture;
+        }
     }
-    if MainDebug.picture.width > 0: ImageView {
-        x: 8px;
-        y: 16px;
-        width: parent.width - 196px;
-        height: parent.height - 32px;
-        align-top-left: true;
-        source: MainDebug.picture;
-    }
-    for b in [
-        { text: "Test 0", id: "debug-test0", y: 16px, h: 25px },
-        { text: "Test 1", id: "debug-test1", y: 48px, h: 25px },
-        { text: "Load bitmap test", id: "debug-load-bitmap", y: 120px, h: 27px },
-        { text: "Create Text Adboards", id: "debug-text-adboards", y: 168px, h: 41px },
-        { text: "Rotate Bitmap Test", id: "debug-rotate", y: 240px, h: 41px },
-        { text: "GIMPDir", id: "debug-gimp-dir", y: 304px, h: 33px },
-        { text: "ReplaceColorBlt", id: "debug-replace-color", y: 368px, h: 33px },
-        { text: "getPixelsFromBmp", id: "debug-get-pixels", y: 416px, h: 33px },
-        { text: "", id: "debug-unused", y: 472px, h: 41px }
-    ]: SButton {
-        x: parent.width - 172px;
-        y: b.y;
-        width: 153px;
-        height: b.h;
-        text: b.text;
-        clicked => { MainActions.command(b.id); }
+    Card {
+        x: parent.width - 240px;
+        y: 10px;
+        width: 230px;
+        height: parent.height - 20px;
+        title: "Tools";
+        icon: Icons.adjustments;
+        for b[i] in [
+            { text: "Test 0", id: "debug-test0" },
+            { text: "Test 1", id: "debug-test1" },
+            { text: "Load bitmap test", id: "debug-load-bitmap" },
+            { text: "Create Text Adboards", id: "debug-text-adboards" },
+            { text: "Rotate Bitmap Test", id: "debug-rotate" },
+            { text: "GIMPDir", id: "debug-gimp-dir" },
+            { text: "ReplaceColorBlt", id: "debug-replace-color" },
+            { text: "getPixelsFromBmp", id: "debug-get-pixels" }
+        ]: SButton {
+            x: 14px;
+            y: 46px + i * 38px;
+            width: 202px;
+            text: b.text;
+            icon: Icons.player-play;
+            icon-color: Theme.green;
+            clicked => { MainActions.command(b.id); }
+        }
     }
 }
 
 export component MainView inherits Rectangle {
-    background: Theme.panel;
+    background: Theme.window;
+
+    strip := MenuStrip { x: 0; y: 0; width: 100%; }
+    tools := ToolBar { x: 0; y: strip.height; width: 100%; }
+    status := StatusBar { x: 0; y: parent.height - self.height; width: 100%; }
+
+    tabs := Rectangle {
+        x: 0;
+        y: tools.y + tools.height;
+        width: 100%;
+        height: 40px;
+        // --- Page tabs ----------------------------------------------------
+        HorizontalLayout {
+            x: 8px;
+            y: 4px;
+            height: 36px;
+            width: self.preferred-width;
+            spacing: 3px;
+            if MainState.developers: MainTab { text: "Default Sprites"; icon: Icons.game-tab-pictures; colored-icon: true; active: MainState.tab == 0; clicked => { MainActions.combo("tab", 0); } }
+            if MainState.edit-mode != 0: MainTab { text: "Sprites"; icon: Icons.game-tab-sprites; colored-icon: true; active: MainState.tab == 1; clicked => { MainActions.combo("tab", 1); } }
+            if MainState.edit-mode == 0: MainTab { text: "Sprites"; icon: Icons.game-tab-sprites; colored-icon: true; active: MainState.tab == 2; clicked => { MainActions.combo("tab", 2); } }
+            MainTab { text: "Pitches"; icon: Icons.game-tab-pitches; colored-icon: true; active: MainState.tab == 3; clicked => { MainActions.combo("tab", 3); } }
+            if MainState.developers: MainTab { text: "Debug"; icon: Icons.bug; active: MainState.tab == 4; clicked => { MainActions.combo("tab", 4); } }
+            if MainState.developers: MainTab { text: "Temp"; icon: Icons.flask; active: MainState.tab == 5; clicked => { MainActions.combo("tab", 5); } }
+        }
+        // --- The pitch selector -------------------------------------------
+        if MainState.pitch-tabs-visible && MainState.tab == 3: HorizontalLayout {
+            x: parent.width - self.width - 10px;
+            y: 5px;
+            height: 30px;
+            width: self.preferred-width;
+            spacing: 4px;
+            for p[i] in [
+                { text: "Pitch 1", w: 84px },
+                { text: "Pitch 2", w: 84px },
+                { text: "Pitch 3", w: 84px },
+                { text: "Pitch 4", w: 84px },
+                { text: "Pitch 5", w: 84px },
+                { text: "Training Pitch", w: 120px }
+            ]: MainPitchTab {
+                width: p.w;
+                text: p.text;
+                active: MainState.pitch-no == i;
+                clicked => { MainActions.combo("pitch", i); }
+            }
+            SButton { width: 100px; text: "Browse"; icon: Icons.layout-grid; icon-color: Theme.teal; clicked => { MainActions.command("browse-pitches"); } }
+        }
+    }
 
     // --- The pages ------------------------------------------------------
-    frame := Rectangle {
-        x: 0;
-        y: 23px;
-        width: parent.width;
-        height: parent.height - 23px;
-        border-width: 1px;
-        border-color: Theme.border;
-    }
     for page in 1: Rectangle {
-        x: 1px;
-        y: 25px;
-        width: root.width - 2px;
-        height: root.height - 26px;
+        x: 0px;
+        y: tabs.y + tabs.height;
+        width: root.width;
+        height: status.y - self.y;
+        Rectangle { height: 1px; y: 0; background: Theme.border; }
         if MainState.developers: MainDefaultSpritesPage { x: 0; y: 0; width: 100%; height: 100%; visible: MainState.tab == 0; }
         MainSpritesAmigaPage { x: 0; y: 0; width: 100%; height: 100%; visible: MainState.tab == 1; }
         MainSpritesPage { x: 0; y: 0; width: 100%; height: 100%; visible: MainState.tab == 2; }
@@ -70,73 +128,6 @@ export component MainView inherits Rectangle {
         if MainState.developers && MainState.tab == 4: MainDebugPage { x: 0; y: 0; width: 100%; height: 100%; }
     }
 
-    // --- Page tabs ------------------------------------------------------
-    HorizontalLayout {
-        x: 2px;
-        y: 0px;
-        height: 24px;
-        width: self.preferred-width;
-        alignment: start;
-        if MainState.developers: MainTab { text: "Default Sprites"; active: MainState.tab == 0; clicked => { MainActions.combo("tab", 0); } }
-        if MainState.edit-mode != 0: MainTab { text: "Sprites"; active: MainState.tab == 1; clicked => { MainActions.combo("tab", 1); } }
-        if MainState.edit-mode == 0: MainTab { text: "Sprites"; active: MainState.tab == 2; clicked => { MainActions.combo("tab", 2); } }
-        MainTab { text: "Pitches"; active: MainState.tab == 3; clicked => { MainActions.combo("tab", 3); } }
-        if MainState.developers: MainTab { text: "Debug"; active: MainState.tab == 4; clicked => { MainActions.combo("tab", 4); } }
-        if MainState.developers: MainTab { text: "Temp"; active: MainState.tab == 5; clicked => { MainActions.combo("tab", 5); } }
-    }
-
-    // --- The pitch selector in the tab row ------------------------------
-    if MainState.pitch-tabs-visible: Rectangle {
-        x: 638px;
-        y: 0px;
-        width: 613px;
-        height: 23px;
-        for p[i] in [
-            { text: "Pitch 1", x: 0px, w: 82px },
-            { text: "Pitch 2", x: 79px, w: 82px },
-            { text: "Pitch 3", x: 158px, w: 82px },
-            { text: "Pitch 4", x: 237px, w: 82px },
-            { text: "Pitch 5", x: 316px, w: 82px },
-            { text: "Training Pitch", x: 395px, w: 127px }
-        ]: MainPitchTab {
-            x: p.x;
-            y: 0px;
-            width: p.w;
-            text: p.text;
-            active: MainState.pitch-no == i;
-            clicked => { MainActions.combo("pitch", i); }
-        }
-        SButton { x: 527px; y: 0px; width: 79px; height: 22px; text: "Browse"; clicked => { MainActions.command("browse-pitches"); } }
-    }
-
-    // --- Popup menus of the pitch preview -------------------------------
-    adboards-menu := ContextMenuArea {
-        x: 0px;
-        y: 0px;
-        width: 0px;
-        height: 0px;
-        Menu {
-            MenuItem { title: MainPopup.select-caption; activated => { MainActions.command("pop-select-adboard"); } }
-            MenuItem { title: "Set options"; activated => { MainActions.command("pop-set-options"); } }
-            MenuItem { title: "Randomize current adboards group"; enabled: MainPopup.randomize-enabled; activated => { MainActions.command("pop-randomize-group"); } }
-        }
-    }
-    other-menu := ContextMenuArea {
-        x: 0px;
-        y: 0px;
-        width: 0px;
-        height: 0px;
-        Menu {
-            MenuItem { title: "Adjust shadow color"; activated => { MainActions.command("pop-shadow-color"); } }
-            if MainPopup.crowd-visible: MenuItem { title: "Run Crowd Creator for new crowd component"; activated => { MainActions.command("pop-crowd-creator"); } }
-        }
-    }
-    private property <int> popup-tick: MainPopup.tick;
-    changed popup-tick => {
-        if (MainPopup.kind == 0) {
-            adboards-menu.show({ x: MainPopup.x * 1px - self.absolute-position.x, y: MainPopup.y * 1px - self.absolute-position.y });
-        } else {
-            other-menu.show({ x: MainPopup.x * 1px - self.absolute-position.x, y: MainPopup.y * 1px - self.absolute-position.y });
-        }
-    }
+    // Menus and popup menus, over everything else on the main window.
+    MenuLayer { x: 0; y: 0; width: 100%; height: 100%; strip-height: strip.height; }
 }

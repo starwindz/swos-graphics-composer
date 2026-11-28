@@ -1,5 +1,5 @@
 // crowd_setup, set_shadow_color, credits and adboard_credits.
-import { Theme, ModalFrame, ComboBox, TextEdit } from "../widgets.slint";
+import { Theme, Icons, ModalFrame, ComboBox, TextEdit } from "../widgets.slint";
 import { DlgButton, DlgText, DlgPanel, DlgBox, DlgFocus } from "common.slint";
 
 export global DlgCrowd {
@@ -103,8 +103,8 @@ export component DlgCrowdForm inherits ModalFrame {
         current-index <=> DlgCrowd.stand-type;
         selected => { DlgCrowd.changed(); }
     }
-    DlgButton { x: 184px; y: 248px; width: 97px; height: 25px; text: "Randomize"; bold: true; clicked => { DlgCrowd.randomize(); } }
-    DlgButton { x: 376px; y: 248px; width: 97px; height: 25px; text: "Confirm"; bold: true; clicked => { DlgCrowd.confirm(); } }
+    DlgButton { x: 176px; y: 247px; width: 140px; height: 32px; text: "Randomize"; icon: Icons.dice-5; icon-color: Theme.violet; clicked => { DlgCrowd.randomize(); } }
+    DlgButton { x: 342px; y: 247px; width: 140px; height: 32px; primary: true; text: "Confirm"; icon: Icons.check; clicked => { DlgCrowd.confirm(); } }
 }
 
 export global DlgShadow {
@@ -142,16 +142,16 @@ export component DlgCreditsForm inherits ModalFrame {
     title: DlgCredits.title;
     frame-width: 418px;
     // 600 as in the original, less when the window is not high enough
-    frame-height: min(600px, root.height - 28px);
+    frame-height: min(600px, root.height - 36px);
     close => { DlgCredits.close(); }
     DlgFocus {}
     TextEdit {
-        x: 16px; y: 16px; width: 385px; height: root.frame-height - 63px;
+        x: 16px; y: 16px; width: 385px; height: root.frame-height - 64px;
         read-only: true;
         wrap: word-wrap;
         font-family: Theme.mono;
         font-size: Theme.font;
         text: DlgCredits.text;
     }
-    DlgButton { x: 168px; y: root.frame-height - 32px; width: 81px; height: 22px; text: "Close"; clicked => { DlgCredits.close(); } }
+    DlgButton { x: 155px; y: root.frame-height - 38px; width: 108px; height: 32px; text: "Close"; icon: Icons.x; clicked => { DlgCredits.close(); } }
 }

@@ -1,5 +1,5 @@
 // set_adboard_revolving, adboard_selector and adboard_setup.
-import { Theme, ModalFrame, ComboBox } from "../widgets.slint";
+import { Theme, Icons, ModalFrame, ComboBox } from "../widgets.slint";
 import { DlgButton, DlgText, DlgPanel, DlgBox, DlgFocus, DlgTrackBar } from "common.slint";
 
 export global DlgRevAds {
@@ -34,7 +34,7 @@ export component DlgRevAdsForm inherits ModalFrame {
         clicked => { DlgRevAds.slot(button.slot); }
     }
     // btnCancel of the original lies below the client area and is never seen.
-    DlgButton { x: 167px; y: 216px; width: 80px; height: 25px; text: "OK"; bold: true; clicked => { DlgRevAds.ok(); } }
+    DlgButton { x: 150px; y: 210px; width: 112px; height: 30px; primary: true; text: "OK"; icon: Icons.check; clicked => { DlgRevAds.ok(); } }
 }
 
 export global DlgSelector {
@@ -58,7 +58,7 @@ export global DlgSelector {
 export component DlgSelectorForm inherits ModalFrame {
     title: "Adboard Selector";
     frame-width: 602px;
-    frame-height: min(611px, root.height - 28px);
+    frame-height: min(611px, root.height - 36px);
     close => { DlgSelector.close(); }
     private property <length> side: min(576px, root.frame-height - 35px);
     private property <float> scale: root.side / 576px;
@@ -95,7 +95,7 @@ export component DlgSelectorForm inherits ModalFrame {
         image-fit: fill;
         image-rendering: pixelated;
     }
-    DlgButton { x: 521px; y: 6px; width: 72px; height: 22px; text: "Cancel"; bold: true; font-size: 11px; clicked => { DlgSelector.cancel(); } }
+    DlgButton { x: 512px; y: 4px; width: 84px; height: 26px; text: "Cancel"; icon: Icons.x; font-size: 12px; clicked => { DlgSelector.cancel(); } }
     ComboBox {
         x: 15px; y: 3px; width: 231px; height: 28px;
         model: DlgSelector.files;
@@ -185,9 +185,9 @@ export component DlgAdSetupForm inherits ModalFrame {
         value: DlgAdSetup.move-speed;
         changed-to(v) => { DlgAdSetup.speed-changed(v); }
     }
-    DlgButton { x: 131px; y: 236px; width: 20px; height: 18px; text: "^"; enabled: DlgAdSetup.movement-enabled; clicked => { DlgAdSetup.move(0, -1); } }
-    DlgButton { x: 110px; y: 255px; width: 20px; height: 18px; text: "<"; enabled: DlgAdSetup.movement-enabled; clicked => { DlgAdSetup.move(-1, 0); } }
-    DlgButton { x: 131px; y: 255px; width: 20px; height: 18px; text: "*"; enabled: DlgAdSetup.movement-enabled; clicked => { DlgAdSetup.move-reset(); } }
-    DlgButton { x: 152px; y: 254px; width: 20px; height: 18px; text: ">"; enabled: DlgAdSetup.movement-enabled; clicked => { DlgAdSetup.move(1, 0); } }
-    DlgButton { x: 131px; y: 274px; width: 20px; height: 18px; text: "v"; enabled: DlgAdSetup.movement-enabled; clicked => { DlgAdSetup.move(0, 1); } }
+    DlgButton { x: 131px; y: 236px; width: 20px; height: 18px; icon: Icons.chevron-up; icon-size: 15px; enabled: DlgAdSetup.movement-enabled; clicked => { DlgAdSetup.move(0, -1); } }
+    DlgButton { x: 110px; y: 255px; width: 20px; height: 18px; icon: Icons.chevron-left; icon-size: 15px; enabled: DlgAdSetup.movement-enabled; clicked => { DlgAdSetup.move(-1, 0); } }
+    DlgButton { x: 131px; y: 255px; width: 20px; height: 18px; icon: Icons.focus-centered; icon-size: 15px; enabled: DlgAdSetup.movement-enabled; clicked => { DlgAdSetup.move-reset(); } }
+    DlgButton { x: 152px; y: 254px; width: 20px; height: 18px; icon: Icons.chevron-right; icon-size: 15px; enabled: DlgAdSetup.movement-enabled; clicked => { DlgAdSetup.move(1, 0); } }
+    DlgButton { x: 131px; y: 274px; width: 20px; height: 18px; icon: Icons.chevron-down; icon-size: 15px; enabled: DlgAdSetup.movement-enabled; clicked => { DlgAdSetup.move(0, 1); } }
 }
