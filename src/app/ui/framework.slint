@@ -1,0 +1,57 @@
+// Message boxes and the wait window, shown above everything else.
+import { Theme, SButton, ModalFrame, ProgressIndicator } from "widgets.slint";
+
+export global Messages {
+    in property <bool> visible;
+    in property <string> text;
+    in property <bool> confirm;        // OK + Cancel instead of OK only
+    callback answered(bool);
+}
+
+export global Wait {
+    in property <bool> visible;
+    in property <string> text;
+    in property <float> fraction;      // 0..1
+}
+
+export component FrameworkLayer inherits Rectangle {
+    width: 100%;
+    height: 100%;
+    if Wait.visible: ModalFrame {
+        title: "Please wait";
+        frame-width: 460px;
+        frame-height: 84px;
+        VerticalLayout {
+            padding: 16px;
+            spacing: 12px;
+            Text { text: Wait.text; color: Theme.text; font-size: Theme.font; horizontal-alignment: center; overflow: elide; }
+            ProgressIndicator { progress: Wait.fraction; height: 16px; }
+        }
+    }
+    if Messages.visible: ModalFrame {
+        title: "SWOS Graphics Composer";
+        frame-width: 520px;
+        frame-height: body.preferred-height;
+        close => { Messages.answered(false); }
+        body := VerticalLayout {
+            padding: 18px;
+            spacing: 18px;
+            Text { text: Messages.text; color: Theme.text; font-size: 14px; wrap: word-wrap; width: 484px; }
+            HorizontalLayout {
+                alignment: end;
+                spacing: 10px;
+                SButton { text: "OK"; width: 90px; clicked => { Messages.answered(true); } }
+                if Messages.confirm: SButton { text: "Cancel"; width: 90px; clicked => { Messages.answered(false); } }
+            }
+        }
+        init => { focus.focus(); }
+        focus := FocusScope {
+            width: 0;
+            key-pressed(event) => {
+                if (event.text == Key.Return) { Messages.answered(true); return accept; }
+                if (event.text == Key.Escape) { Messages.answered(false); return accept; }
+                reject
+            }
+        }
+    }
+}

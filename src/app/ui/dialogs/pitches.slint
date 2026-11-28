@@ -1,0 +1,335 @@
+// random_pitch_generator, preview_random_pitches and browse_pitches.
+import { Theme, ModalFrame, ComboBox, CheckBox } from "../widgets.slint";
+import { DlgButton, DlgText, DlgPanel, DlgBox, DlgFocus, DlgCheckList, DlgCheckItem, DlgMenuBar } from "common.slint";
+
+export { DlgCheckItem }
+
+export global DlgRandom {
+    in property <bool> visible;
+    in property <[DlgCheckItem]> pattern;
+    in property <[DlgCheckItem]> outer;
+    in property <[DlgCheckItem]> outer2;
+    in property <[DlgCheckItem]> adboards;
+    in property <[DlgCheckItem]> benches;
+    in property <[DlgCheckItem]> coaching-lines;
+    in property <[DlgCheckItem]> bench-staffs;
+    in property <[DlgCheckItem]> goal-net;
+    in property <[DlgCheckItem]> crowd;
+    in property <[DlgCheckItem]> staffs-top;
+    in property <[DlgCheckItem]> staffs-bottom;
+    in property <[DlgCheckItem]> shadow;
+    in property <[string]> probabilities: ["0", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100"];
+    in-out property <int> track-prob: 2;
+    in-out property <int> side-prob: 2;
+    in-out property <int> shadow-prob: 2;
+    in-out property <bool> exclude-long-bench: true;
+    // list: 0 pattern, 1 outer, 3 adboards, 4 benches, 5 coaching-lines,
+    // 6 bench-staffs, 7 goal-net, 8 crowd, 9 staffs-top, 10 staffs-bottom, 11 shadow
+    callback toggled(int, int);
+    callback set-all(int);
+    callback set-default(int);
+    callback all-random();
+    callback all-default();
+    callback generate();
+    callback close();
+}
+
+// One heading, its check list and its All / Default buttons.
+component DlgRandomRow inherits Rectangle {
+    in property <string> heading;
+    in property <[DlgCheckItem]> items;
+    in property <int> index;
+    in property <bool> enabled: true;
+    in property <length> default-y: 24px;
+    width: 400px;
+    height: 110px;
+    DlgPanel { x: 0; y: 0; width: 161px; height: 24px; text: root.heading; }
+    DlgCheckList {
+        x: 174px; y: 0; width: 150px; height: 110px;
+        items: root.items;
+        enabled: root.enabled;
+        toggled(i) => { DlgRandom.toggled(root.index, i); }
+    }
+    DlgButton { x: 328px; y: 0; width: 60px; height: 20px; text: "All"; bold: true; enabled: root.enabled; clicked => { DlgRandom.set-all(root.index); } }
+    DlgButton { x: 328px; y: root.default-y; width: 60px; height: 20px; text: "Default"; bold: true; enabled: root.enabled; clicked => { DlgRandom.set-default(root.index); } }
+}
+
+export component DlgRandomForm inherits ModalFrame {
+    title: "Random Pitch Generator";
+    frame-width: 1285px;
+    frame-height: 569px;
+    close => { DlgRandom.close(); }
+
+    DlgFocus {}
+    DlgMenuBar {
+        x: 0; y: 0; width: 100%;
+        items: ["Generate"];
+        shortcuts: ["F9"];
+        activated(i) => { DlgRandom.generate(); }
+    }
+
+    Rectangle {
+        x: 3px; y: 22px; width: 1279px; height: 551px;
+
+        DlgBox { x: 13px; y: 5px; width: 412px; height: 500px; }
+        DlgRandomRow { x: 24px; y: 21px; heading: "background-pattern"; index: 0; items: DlgRandom.pattern; default-y: 26px; }
+        DlgRandomRow { x: 24px; y: 141px; heading: "field-outer-1"; index: 1; items: DlgRandom.outer; }
+        DlgRandomRow { x: 24px; y: 261px; heading: "field-outer-2"; index: 2; items: DlgRandom.outer2; enabled: false; }
+        DlgRandomRow { x: 24px; y: 381px; heading: "adboards"; index: 3; items: DlgRandom.adboards; }
+        DlgText { x: 30px; y: 341px; width: 102px; height: 28px; text: "Track Prob.(%)"; }
+        ComboBox {
+            x: 132px; y: 341px; width: 66px; height: 28px;
+            model: DlgRandom.probabilities;
+            current-index <=> DlgRandom.track-prob;
+        }
+
+        DlgBox { x: 437px; y: 5px; width: 412px; height: 500px; }
+        DlgRandomRow { x: 448px; y: 21px; heading: "benches"; index: 4; items: DlgRandom.benches; }
+        DlgRandomRow { x: 448px; y: 141px; heading: "coaching-lines"; index: 5; items: DlgRandom.coaching-lines; }
+        DlgRandomRow { x: 448px; y: 261px; heading: "bench-staffs"; index: 6; items: DlgRandom.bench-staffs; }
+        DlgRandomRow { x: 448px; y: 381px; heading: "goal-net"; index: 7; items: DlgRandom.goal-net; }
+        CheckBox {
+            x: 453px; y: 112px; width: 161px; height: 22px;
+            text: "Exclude long bench";
+            checked <=> DlgRandom.exclude-long-bench;
+        }
+
+        DlgBox { x: 861px; y: 5px; width: 412px; height: 500px; }
+        DlgRandomRow { x: 872px; y: 21px; heading: "crowd"; index: 8; items: DlgRandom.crowd; enabled: false; }
+        DlgRandomRow { x: 872px; y: 141px; heading: "staffs-top"; index: 9; items: DlgRandom.staffs-top; }
+        DlgRandomRow { x: 872px; y: 261px; heading: "staffs-bottom"; index: 10; items: DlgRandom.staffs-bottom; }
+        DlgRandomRow { x: 872px; y: 381px; heading: "stadium-shadow"; index: 11; items: DlgRandom.shadow; enabled: false; }
+        DlgText { x: 878px; y: 107px; width: 102px; height: 28px; text: "Side Prob.(%)"; }
+        ComboBox {
+            x: 980px; y: 107px; width: 66px; height: 28px;
+            model: DlgRandom.probabilities;
+            current-index <=> DlgRandom.side-prob;
+        }
+        DlgText { x: 865px; y: 467px; width: 115px; height: 28px; text: "Shadow Prob.(%)"; }
+        ComboBox {
+            x: 980px; y: 467px; width: 66px; height: 28px;
+            model: DlgRandom.probabilities;
+            current-index <=> DlgRandom.shadow-prob;
+        }
+
+        DlgButton { x: 488px; y: 520px; width: 100px; height: 25px; text: "All random"; bold: true; clicked => { DlgRandom.all-random(); } }
+        DlgButton { x: 600px; y: 520px; width: 100px; height: 25px; text: "All default"; bold: true; clicked => { DlgRandom.all-default(); } }
+        DlgButton { x: 713px; y: 520px; width: 100px; height: 25px; text: "Generate"; bold: true; clicked => { DlgRandom.generate(); } }
+        DlgButton { x: 1208px; y: 520px; width: 60px; height: 25px; text: "Close"; bold: true; clicked => { DlgRandom.close(); } }
+    }
+}
+
+// The six pictures of the preview and browse dialogs, with the blue frame
+// (shpCursor) behind the one last under the mouse.
+component DlgPitchRow inherits Rectangle {
+    in property <[image]> pictures;
+    in property <int> hot: -1;
+    callback hovered(int);
+    callback clicked(int);
+    callback right-pressed(int, length, length);   // pitch, position in this row
+    width: 1349px;
+    height: 294px;
+    if root.hot >= 0: Rectangle {
+        x: (6px + root.hot * 224px) - 5px;
+        y: 0;
+        width: 227px;
+        height: 294px;
+        border-width: 4px;
+        border-color: #0000ff;
+    }
+    for i in 6: Rectangle {
+        x: 6px + i * 224px;
+        y: 5px;
+        width: 217px;
+        height: 284px;
+        Image {
+            width: 100%;
+            height: 100%;
+            source: i < root.pictures.length ? root.pictures[i] : @image-url("../images/dlg-adboard-cursor.png");
+            visible: i < root.pictures.length;
+            image-fit: fill;
+            image-rendering: smooth;
+        }
+        area := TouchArea {
+            pointer-event(event) => {
+                if (event.kind == PointerEventKind.move) {
+                    root.hovered(i);
+                } else if (event.kind == PointerEventKind.down) {
+                    root.hovered(i);
+                    if (event.button == PointerEventButton.right) {
+                        root.right-pressed(i, self.mouse-x + 6px + i * 224px, self.mouse-y + 5px);
+                    }
+                }
+            }
+            changed has-hover => { if (self.has-hover) { root.hovered(i); } }
+            clicked => { root.clicked(i); }
+        }
+    }
+}
+
+export global DlgPreview {
+    in property <bool> visible;
+    in property <[image]> pictures;
+    in-out property <int> hot: -1;
+    in-out property <bool> pitch1: true;
+    in-out property <bool> pitch2: true;
+    in-out property <bool> pitch3: true;
+    in-out property <bool> pitch4: true;
+    in-out property <bool> pitch5: true;
+    in-out property <bool> pitch6: true;
+    callback picked(int);
+    callback generate();
+    callback return-to-settings();
+    callback select-all();
+    callback unselect-all();
+    callback close-button();
+    callback close();
+}
+
+export component DlgPreviewForm inherits ModalFrame {
+    title: "Preview Random Pitches";
+    frame-width: 1349px;
+    frame-height: 436px;
+    close => { DlgPreview.close(); }
+
+    DlgFocus {}
+    DlgMenuBar {
+        x: 0; y: 0; width: 100%;
+        items: ["Select all pitches", "Unselect all pitches", "Generate"];
+        shortcuts: ["", "", "F9"];
+        activated(i) => {
+            if (i == 0) { DlgPreview.select-all(); }
+            else if (i == 1) { DlgPreview.unselect-all(); }
+            else { DlgPreview.generate(); }
+        }
+    }
+
+    Rectangle {
+        x: 0; y: 22px; width: 1349px; height: 414px;
+
+        DlgBox {
+            x: 33px; y: 21px; width: 161px; height: 24px; background: Theme.caption;
+            CheckBox { x: 38px; y: 1px; width: 110px; height: 22px; text: "Pitch 1"; checked <=> DlgPreview.pitch1; }
+        }
+        DlgBox {
+            x: 257px; y: 21px; width: 161px; height: 24px; background: Theme.caption;
+            CheckBox { x: 42px; y: 1px; width: 110px; height: 22px; text: "Pitch 2"; checked <=> DlgPreview.pitch2; }
+        }
+        DlgBox {
+            x: 481px; y: 21px; width: 161px; height: 24px; background: Theme.caption;
+            CheckBox { x: 42px; y: 1px; width: 110px; height: 22px; text: "Pitch 3"; checked <=> DlgPreview.pitch3; }
+        }
+        DlgBox {
+            x: 713px; y: 21px; width: 161px; height: 24px; background: Theme.caption;
+            CheckBox { x: 42px; y: 1px; width: 110px; height: 22px; text: "Pitch 4"; checked <=> DlgPreview.pitch4; }
+        }
+        DlgBox {
+            x: 929px; y: 21px; width: 161px; height: 24px; background: Theme.caption;
+            CheckBox { x: 44px; y: 1px; width: 110px; height: 22px; text: "Pitch 5"; checked <=> DlgPreview.pitch5; }
+        }
+        DlgBox {
+            x: 1153px; y: 21px; width: 161px; height: 24px; background: Theme.caption;
+            CheckBox { x: 20px; y: 1px; width: 138px; height: 22px; text: "Training Pitch"; checked <=> DlgPreview.pitch6; }
+        }
+
+        DlgPitchRow {
+            x: 0; y: 48px;
+            pictures: DlgPreview.pictures;
+            hot: DlgPreview.hot;
+            hovered(i) => { DlgPreview.hot = i; }
+            clicked(i) => { DlgPreview.picked(i); }
+        }
+
+        DlgButton { x: 191px; y: 360px; width: 320px; height: 33px; text: "Generate random pitches"; bold: true; font-size: 15px; clicked => { DlgPreview.generate(); } }
+        DlgButton { x: 527px; y: 360px; width: 320px; height: 33px; text: "Return to settings"; bold: true; font-size: 15px; clicked => { DlgPreview.return-to-settings(); } }
+        DlgButton { x: 862px; y: 360px; width: 320px; height: 33px; text: "Close"; bold: true; font-size: 15px; clicked => { DlgPreview.close-button(); } }
+    }
+}
+
+export global DlgBrowse {
+    in property <bool> visible;
+    in property <[image]> pictures;
+    in-out property <int> hot: -1;
+    in property <int> source-pitch: -1;   // gSrcPitchNo
+    callback picked(int);
+    callback copy(int);
+    callback swap(int);                   // target pitch
+    callback paste(int);
+    callback paste-all();
+    callback close-button();
+    callback close();
+}
+
+component DlgMenuItem inherits Rectangle {
+    in property <string> text;
+    callback clicked();
+    height: 24px;
+    min-width: label.preferred-width + 24px;
+    background: touch.has-hover ? #cce4f7 : transparent;
+    label := Text { x: 12px; text: root.text; color: Theme.text; font-size: Theme.font; height: 100%; vertical-alignment: center; }
+    touch := TouchArea { clicked => { root.clicked(); } }
+}
+
+export component DlgBrowseForm inherits ModalFrame {
+    title: "Browse Pitches";
+    frame-width: 1349px;
+    frame-height: 404px;
+    close => { DlgBrowse.close(); }
+
+    private property <int> target: 0;             // gtarPitchNo
+    private property <length> menu-x;
+    private property <length> menu-y;
+
+    DlgFocus {}
+    DlgPanel { x: 33px; y: 29px; width: 161px; height: 24px; text: "Pitch 1"; }
+    DlgPanel { x: 257px; y: 29px; width: 161px; height: 24px; text: "Pitch 2"; }
+    DlgPanel { x: 481px; y: 29px; width: 161px; height: 24px; text: "Pitch 3"; }
+    DlgPanel { x: 705px; y: 29px; width: 161px; height: 24px; text: "Pitch 4"; }
+    DlgPanel { x: 937px; y: 29px; width: 161px; height: 24px; text: "Pitch 5"; }
+    DlgPanel { x: 1153px; y: 29px; width: 161px; height: 24px; text: "Training Pitch"; }
+    row := DlgPitchRow {
+        x: 0; y: 56px;
+        pictures: DlgBrowse.pictures;
+        hot: DlgBrowse.hot;
+        hovered(i) => { DlgBrowse.hot = i; }
+        clicked(i) => { DlgBrowse.picked(i); }
+        right-pressed(i, px, py) => {
+            root.target = i;
+            // (a popup of the form itself is placed relative to the whole
+            // form) keep the menu inside it
+            root.menu-x = min(row.absolute-position.x - root.absolute-position.x + px, root.width - 430px);
+            root.menu-y = min(row.absolute-position.y - root.absolute-position.y + py, root.height - 110px);
+            popup.show();
+        }
+    }
+    DlgText { x: 11px; y: 357px; width: 454px; height: 24px; text: "* Mouse right click to copy, swap, paste and paste all pitches"; }
+    DlgButton { x: 1276px; y: 360px; width: 65px; height: 25px; text: "Close"; clicked => { DlgBrowse.close-button(); } }
+
+    popup := PopupWindow {
+        x: root.menu-x;
+        y: root.menu-y;
+        Rectangle {
+            background: #f9f9f9;
+            border-width: 1px;
+            border-color: Theme.border;
+            drop-shadow-blur: 6px;
+            drop-shadow-color: #00000060;
+            VerticalLayout {
+                padding: 2px;
+                DlgMenuItem { text: "Copy Pitch " + (root.target + 1); clicked => { DlgBrowse.copy(root.target); } }
+                if DlgBrowse.source-pitch >= 0 && DlgBrowse.source-pitch != root.target: DlgMenuItem {
+                    text: "Swap Pitch " + (DlgBrowse.source-pitch + 1) + " and Pitch " + (root.target + 1);
+                    clicked => { DlgBrowse.swap(root.target); }
+                }
+                if DlgBrowse.source-pitch >= 0 && DlgBrowse.source-pitch != root.target: DlgMenuItem {
+                    text: "Paste Pitch " + (DlgBrowse.source-pitch + 1) + " to Pitch " + (root.target + 1);
+                    clicked => { DlgBrowse.paste(root.target); }
+                }
+                if DlgBrowse.source-pitch >= 0: DlgMenuItem {
+                    text: "Paste Pitch " + (DlgBrowse.source-pitch + 1) + " to all other pitches except for Pitch 6";
+                    clicked => { DlgBrowse.paste-all(); }
+                }
+            }
+        }
+    }
+}

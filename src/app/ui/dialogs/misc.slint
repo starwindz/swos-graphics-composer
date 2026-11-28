@@ -1,0 +1,157 @@
+// crowd_setup, set_shadow_color, credits and adboard_credits.
+import { Theme, ModalFrame, ComboBox, TextEdit } from "../widgets.slint";
+import { DlgButton, DlgText, DlgPanel, DlgBox, DlgFocus } from "common.slint";
+
+export global DlgCrowd {
+    in property <bool> visible;
+    in property <[string]> stage-nums;
+    in property <[string]> sprites;
+    in property <[string]> fences;
+    in property <[string]> top-stair-nums;
+    in property <[string]> vip-stages;
+    in property <[string]> lower-panels;
+    in property <[string]> bottom-stair-nums;
+    in property <[string]> stand-types;
+    in-out property <int> stage-num;
+    in-out property <int> sprite;
+    in-out property <int> fence;
+    in-out property <int> top-stair-num;
+    in-out property <int> vip-stage;
+    in-out property <int> lower-panel;
+    in-out property <int> bottom-stair-num;
+    in-out property <int> stand-type;
+    callback changed();
+    callback randomize();
+    callback confirm();
+}
+
+// The adboard controls of the original lie outside the client area (and are
+// disabled), and btnCreate is invisible.
+export component DlgCrowdForm inherits ModalFrame {
+    title: "Crowd Creator";
+    frame-width: 658px;
+    frame-height: 292px;
+    dim: false;
+    close => { DlgCrowd.confirm(); }
+    DlgFocus {}
+
+    DlgPanel { x: 22px; y: 13px; width: 100px; height: 21px; text: "Common"; }
+    DlgBox { x: 22px; y: 34px; width: 300px; height: 111px; }
+    DlgText { x: 30px; y: 43px; width: 98px; height: 24px; text: "No. of Stages "; horizontal-alignment: right; }
+    DlgText { x: 30px; y: 75px; width: 98px; height: 24px; text: "Crowd Sprite "; horizontal-alignment: right; }
+    DlgText { x: 30px; y: 107px; width: 98px; height: 24px; text: "Fense "; horizontal-alignment: right; }
+
+    DlgPanel { x: 334px; y: 13px; width: 100px; height: 21px; text: "Top Crowd"; }
+    DlgBox { x: 334px; y: 34px; width: 300px; height: 111px; }
+    DlgText { x: 342px; y: 43px; width: 98px; height: 24px; text: "No. of Stairs "; horizontal-alignment: right; }
+    DlgText { x: 342px; y: 75px; width: 98px; height: 24px; text: "VIP Stage "; horizontal-alignment: right; }
+    DlgText { x: 342px; y: 107px; width: 98px; height: 24px; text: "Lower Panel "; horizontal-alignment: right; }
+
+    DlgPanel { x: 334px; y: 165px; width: 100px; height: 21px; text: "Bottom Crowd"; }
+    DlgBox { x: 334px; y: 186px; width: 300px; height: 47px; }
+    DlgText { x: 338px; y: 195px; width: 102px; height: 24px; text: "No. of Stairs "; horizontal-alignment: right; }
+
+    DlgPanel { x: 22px; y: 165px; width: 100px; height: 21px; text: "Side Crowd"; }
+    DlgBox { x: 22px; y: 186px; width: 300px; height: 47px; }
+    DlgText { x: 39px; y: 195px; width: 89px; height: 24px; text: "Stand Type "; horizontal-alignment: right; }
+
+    ComboBox {
+        x: 133px; y: 41px; width: 178px; height: 28px;
+        model: DlgCrowd.stage-nums;
+        current-index <=> DlgCrowd.stage-num;
+        selected => { DlgCrowd.changed(); }
+    }
+    ComboBox {
+        x: 133px; y: 73px; width: 178px; height: 28px;
+        model: DlgCrowd.sprites;
+        current-index <=> DlgCrowd.sprite;
+        selected => { DlgCrowd.changed(); }
+    }
+    ComboBox {
+        x: 133px; y: 105px; width: 178px; height: 28px;
+        model: DlgCrowd.fences;
+        current-index <=> DlgCrowd.fence;
+        selected => { DlgCrowd.changed(); }
+    }
+    ComboBox {
+        x: 445px; y: 41px; width: 178px; height: 28px;
+        model: DlgCrowd.top-stair-nums;
+        current-index <=> DlgCrowd.top-stair-num;
+        selected => { DlgCrowd.changed(); }
+    }
+    ComboBox {
+        x: 445px; y: 73px; width: 178px; height: 28px;
+        model: DlgCrowd.vip-stages;
+        current-index <=> DlgCrowd.vip-stage;
+        selected => { DlgCrowd.changed(); }
+    }
+    ComboBox {
+        x: 445px; y: 105px; width: 178px; height: 28px;
+        model: DlgCrowd.lower-panels;
+        current-index <=> DlgCrowd.lower-panel;
+        selected => { DlgCrowd.changed(); }
+    }
+    ComboBox {
+        x: 445px; y: 193px; width: 178px; height: 28px;
+        model: DlgCrowd.bottom-stair-nums;
+        current-index <=> DlgCrowd.bottom-stair-num;
+        selected => { DlgCrowd.changed(); }
+    }
+    ComboBox {
+        x: 133px; y: 193px; width: 178px; height: 28px;
+        model: DlgCrowd.stand-types;
+        current-index <=> DlgCrowd.stand-type;
+        selected => { DlgCrowd.changed(); }
+    }
+    DlgButton { x: 184px; y: 248px; width: 97px; height: 25px; text: "Randomize"; bold: true; clicked => { DlgCrowd.randomize(); } }
+    DlgButton { x: 376px; y: 248px; width: 97px; height: 25px; text: "Confirm"; bold: true; clicked => { DlgCrowd.confirm(); } }
+}
+
+export global DlgShadow {
+    in property <bool> visible;
+    in property <[string]> colors: ["None", "Green", "Gray", "Blue", "Red"];
+    in-out property <int> color: 1;
+    callback changed();
+    callback close();
+}
+
+export component DlgShadowForm inherits ModalFrame {
+    title: "Adjust shadow color";
+    frame-width: 275px;
+    frame-height: 80px;
+    dim: false;
+    close => { DlgShadow.close(); }
+    DlgFocus {}
+    DlgText { x: 28px; y: 25px; width: 96px; height: 28px; text: "Shadow Color"; horizontal-alignment: right; }
+    ComboBox {
+        x: 135px; y: 25px; width: 100px; height: 28px;
+        model: DlgShadow.colors;
+        current-index <=> DlgShadow.color;
+        selected => { DlgShadow.changed(); }
+    }
+}
+
+export global DlgCredits {
+    in property <bool> visible;
+    in property <string> title: "Credits";
+    in-out property <string> text;     // memAdboardCredits
+    callback close();
+}
+
+export component DlgCreditsForm inherits ModalFrame {
+    title: DlgCredits.title;
+    frame-width: 418px;
+    // 600 as in the original, less when the window is not high enough
+    frame-height: min(600px, root.height - 28px);
+    close => { DlgCredits.close(); }
+    DlgFocus {}
+    TextEdit {
+        x: 16px; y: 16px; width: 385px; height: root.frame-height - 63px;
+        read-only: true;
+        wrap: word-wrap;
+        font-family: Theme.mono;
+        font-size: Theme.font;
+        text: DlgCredits.text;
+    }
+    DlgButton { x: 168px; y: root.frame-height - 32px; width: 81px; height: 22px; text: "Close"; clicked => { DlgCredits.close(); } }
+}

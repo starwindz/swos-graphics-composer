@@ -1,0 +1,438 @@
+// Shared widgets standing in for the VCL / Graphics32 controls.
+import { Theme } from "theme.slint";
+import { Button, CheckBox, ComboBox, LineEdit, ListView, ScrollView, TextEdit, Slider, ProgressIndicator } from "std-widgets.slint";
+export { Theme }
+export { Button, CheckBox, ComboBox, LineEdit, ListView, ScrollView, TextEdit, Slider, ProgressIndicator }
+
+// TSpeedButton
+export component SButton inherits Rectangle {
+    in property <string> text;
+    in property <bool> enabled: true;
+    in property <bool> down: false;
+    in property <length> font-size: Theme.font;
+    callback clicked();
+    height: Theme.button-height;
+    min-width: label.preferred-width + 12px;
+    border-width: 1px;
+    border-color: Theme.border;
+    border-radius: 3px;
+    background: !root.enabled ? #e8e8e8 : (touch.pressed || root.down) ? #cce4f7 : touch.has-hover ? #e5f1fb : #fdfdfd;
+    label := Text {
+        text: root.text;
+        color: root.enabled ? Theme.text : Theme.text-dim;
+        font-size: root.font-size;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        overflow: elide;
+        width: parent.width - 6px;
+        x: 3px;
+    }
+    touch := TouchArea {
+        enabled: root.enabled;
+        clicked => { root.clicked(); }
+    }
+}
+
+// A caption strip (TPanel used as a heading).
+export component Caption inherits Rectangle {
+    in property <string> text;
+    height: 24px;
+    background: Theme.caption;
+    border-width: 1px;
+    border-color: Theme.border;
+    Text {
+        text: root.text;
+        color: Theme.text;
+        font-size: Theme.font;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        width: 100%;
+    }
+}
+
+export component GroupFrame inherits Rectangle {
+    in property <string> title;
+    border-width: 1px;
+    border-color: Theme.border;
+    border-radius: 3px;
+    Rectangle {
+        x: 8px;
+        y: -8px;
+        width: heading.preferred-width + 8px;
+        height: 16px;
+        background: Theme.panel;
+        heading := Text { text: root.title; color: Theme.text; font-size: Theme.font; x: 4px; }
+    }
+    @children
+}
+
+// One row of a GList. `tint` colours the row text when `tinted` is set.
+export struct ListRow {
+    cells: [string],
+    tinted: bool,
+    tint: color,
+    backed: bool,       // paint the row background `back` while not selected
+    back: color,
+}
+
+// TListView (report style) and TListBox: single selection, optional header.
+// A column width of 0 hides the column. With no widths, one column fills the list.
+export component GList inherits Rectangle {
+    in property <[ListRow]> rows;
+    in property <[string]> headers;
+    in property <[length]> widths;
+    in-out property <int> current: -1;
+    in property <bool> grid-lines: false;
+    // Red frame round the current row while the list does not have the focus.
+    in property <bool> frame-current: false;
+    // false: the cursor keys move the selection without raising clicked()
+    // (a TListView whose OnClick ignores the keyboard).
+    in property <bool> key-activates: true;
+    callback moved-to(int);
+    out property <bool> focused <=> keys.has-focus;
+    callback clicked(int);
+    callback double-clicked(int);
+    callback right-clicked(int, length, length);  // row, window x, window y
+    callback hovered(int);
+    callback focus-lost();
+
+    background: Theme.field;
+    border-width: 1px;
+    border-color: Theme.border;
+    clip: true;
+
+    changed focused => { if (!self.focused) { root.focus-lost(); } }
+    public function take-focus() { keys.focus(); }
+    // Scrolls so that the selected row is visible.
+    public function reveal() {
+        if (root.current >= 0 && view.visible-height > Theme.row) {
+            if (root.current * Theme.row < -view.viewport-y) {
+                view.viewport-y = -root.current * Theme.row;
+            } else if ((root.current + 1) * Theme.row > -view.viewport-y + view.visible-height) {
+                view.viewport-y = min(0px, view.visible-height - (root.current + 1) * Theme.row);
+            }
+        }
+    }
+    changed current => { root.reveal(); settle.running = true; }
+    changed rows => { root.reveal(); settle.running = true; }
+    // The ListView moves its viewport while it lays out new rows: look again.
+    settle := Timer {
+        interval: 50ms;
+        running: false;
+        triggered => { self.running = false; root.reveal(); }
+    }
+
+    function select(index: int) {
+        if (index >= 0 && index < root.rows.length) {
+            root.current = index;
+            root.clicked(index);
+        }
+    }
+
+    function key-select(index: int) {
+        if (root.key-activates) {
+            root.select(index);
+        } else if (index >= 0 && index < root.rows.length) {
+            root.current = index;
+            root.moved-to(index);
+        }
+    }
+
+    keys := FocusScope {
+        x: 0;
+        width: 0;
+        key-pressed(event) => {
+            if (event.text == Key.UpArrow) { root.key-select(root.current - 1); return accept; }
+            if (event.text == Key.DownArrow) { root.key-select(root.current + 1); return accept; }
+            if (event.text == Key.Home) { root.key-select(0); return accept; }
+            if (event.text == Key.End) { root.key-select(root.rows.length - 1); return accept; }
+            reject
+        }
+    }
+
+    VerticalLayout {
+        padding: 1px;
+        if root.headers.length > 0: Rectangle {
+            height: Theme.row + 2px;
+            background: Theme.caption;
+            clip: true;
+            HorizontalLayout {
+                alignment: start;
+                for title[c] in root.headers: Rectangle {
+                    width: c < root.widths.length ? root.widths[c] : root.width;
+                    clip: true;
+                    Text {
+                        visible: parent.width > 0px;
+                        x: 4px;
+                        width: parent.width - 6px;
+                        text: title;
+                        color: Theme.text;
+                        font-size: Theme.font;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+                }
+            }
+        }
+        view := ListView {
+            for row[r] in root.rows: Rectangle {
+                height: Theme.row;
+                background: r != root.current ? (row.backed ? row.back : transparent) : keys.has-focus ? Theme.selection : Theme.selection-inactive;
+                HorizontalLayout {
+                    alignment: start;
+                    for cell[c] in row.cells: Rectangle {
+                        width: c < root.widths.length ? root.widths[c] : view.visible-width;
+                        clip: true;
+                        // grid lines
+                        if root.grid-lines && parent.width > 0px: Rectangle {
+                            x: parent.width - 1px;
+                            width: 1px;
+                            background: #e0e0e0;
+                        }
+                        if root.grid-lines: Rectangle {
+                            y: parent.height - 1px;
+                            height: 1px;
+                            background: #e0e0e0;
+                        }
+                        Text {
+                            visible: parent.width > 0px;
+                            x: 4px;
+                            width: parent.width - 5px;
+                            text: cell;
+                            color: r == root.current && keys.has-focus ? Theme.selection-text : row.tinted ? row.tint : Theme.text;
+                            font-size: Theme.font;
+                            font-family: Theme.mono;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                    }
+                }
+                if root.frame-current && r == root.current && !keys.has-focus: Rectangle {
+                    border-width: 1px;
+                    border-color: red;
+                }
+                row-touch := TouchArea {
+                    clicked => { keys.focus(); root.select(r); }
+                    double-clicked => { root.double-clicked(r); }
+                    pointer-event(event) => {
+                        if (event.button == PointerEventButton.right && event.kind == PointerEventKind.down) {
+                            keys.focus();
+                            root.current = r;
+                            root.right-clicked(r, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+                        }
+                    }
+                    changed has-hover => { if (self.has-hover) { root.hovered(r); } }
+                }
+            }
+        }
+    }
+}
+
+// TImgView32 / TImage32: a bitmap shown at `zoom`, scrollable, centred when it
+// is smaller than the view. Mouse positions are reported in image pixels;
+// `button` is 0 none, 1 left, 2 right, 3 middle.
+export component ImageView inherits Rectangle {
+    in property <image> source;
+    in property <float> zoom: 1;
+    // Fit the whole image in the view (smOptimalScaled) instead of using zoom.
+    in property <bool> fit: false;
+    // Scroll position in view pixels (the TImgView32 scroll bar positions).
+    in-out property <length> scroll-x: 0px;
+    in-out property <length> scroll-y: 0px;
+    // true: a picture smaller than the view stays at the top left instead of
+    // being centred (TImgView32 with Centered = False).
+    in property <bool> align-top-left: false;
+    // Interpolated instead of pixelated drawing.
+    in property <bool> smooth: false;
+    // true: the mouse wheel raises wheel() instead of scrolling.
+    in property <bool> wheel-zoom: false;
+    callback wheel(float);                             // > 0: wheel up
+    // An outline rectangle in image pixels (TShape cursors).
+    in property <bool> cursor-visible: false;
+    in property <int> cursor-x;
+    in property <int> cursor-y;
+    in property <int> cursor-width;
+    in property <int> cursor-height;
+    in property <color> cursor-color: #ffff00;
+
+    callback pressed(int, int, int, length, length);   // x, y, button, window x, window y
+    callback released(int, int, int);                  // x, y, button
+    callback moved(int, int, length, length);          // x, y, view x, view y
+    callback left();
+    callback clicked();
+
+    private property <length> bar: 12px;
+    private property <float> factor: !root.fit ? root.zoom :
+        root.source.width == 0 || root.source.height == 0 ? 1 :
+        min(root.width / (root.source.width * 1px), root.height / (root.source.height * 1px));
+    private property <length> content-w: root.source.width * root.factor * 1px;
+    private property <length> content-h: root.source.height * root.factor * 1px;
+    out property <length> max-scroll-x: max(0px, root.content-w - root.width + (root.content-h > root.height ? root.bar : 0px));
+    out property <length> max-scroll-y: max(0px, root.content-h - root.height + (root.content-w > root.width ? root.bar : 0px));
+    // The scroll position actually shown.
+    out property <length> shown-scroll-x: clamp(root.scroll-x, 0px, root.max-scroll-x);
+    out property <length> shown-scroll-y: clamp(root.scroll-y, 0px, root.max-scroll-y);
+    private property <length> origin-x: root.content-w < root.width ? (root.align-top-left ? 0px : (root.width - root.content-w) / 2) : -root.shown-scroll-x;
+    private property <length> origin-y: root.content-h < root.height ? (root.align-top-left ? 0px : (root.height - root.content-h) / 2) : -root.shown-scroll-y;
+
+    public function scroll-by(dx: length, dy: length) {
+        root.scroll-x = clamp(root.scroll-x + dx, 0px, root.max-scroll-x);
+        root.scroll-y = clamp(root.scroll-y + dy, 0px, root.max-scroll-y);
+    }
+
+    // TImgView32.ScrollToCenter, in image pixels.
+    public function center-on(x: float, y: float) {
+        root.scroll-x = clamp(x * root.factor * 1px - root.width / 2, 0px, root.max-scroll-x);
+        root.scroll-y = clamp(y * root.factor * 1px - root.height / 2, 0px, root.max-scroll-y);
+    }
+
+    background: #808080;
+    clip: true;
+
+    Image {
+        x: root.origin-x;
+        y: root.origin-y;
+        width: root.content-w;
+        height: root.content-h;
+        source: root.source;
+        image-rendering: root.smooth ? ImageRendering.smooth : ImageRendering.pixelated;
+        image-fit: fill;
+    }
+    if root.cursor-visible: Rectangle {
+        x: root.origin-x + root.cursor-x * root.factor * 1px;
+        y: root.origin-y + root.cursor-y * root.factor * 1px;
+        width: root.cursor-width * root.factor * 1px;
+        height: root.cursor-height * root.factor * 1px;
+        border-width: 2px;
+        border-color: root.cursor-color;
+    }
+
+    area := TouchArea {
+        function ix(v: length) -> int { floor((v - root.origin-x) / (root.factor * 1px)) }
+        function iy(v: length) -> int { floor((v - root.origin-y) / (root.factor * 1px)) }
+        function button-number(b: PointerEventButton) -> int {
+            b == PointerEventButton.left ? 1 : b == PointerEventButton.right ? 2 : b == PointerEventButton.middle ? 3 : 0
+        }
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down) {
+                root.pressed(self.ix(self.mouse-x), self.iy(self.mouse-y), self.button-number(event.button),
+                             self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+            } else if (event.kind == PointerEventKind.up) {
+                root.released(self.ix(self.mouse-x), self.iy(self.mouse-y), self.button-number(event.button));
+            } else if (event.kind == PointerEventKind.move) {
+                root.moved(self.ix(self.mouse-x), self.iy(self.mouse-y), self.mouse-x, self.mouse-y);
+            }
+        }
+        changed has-hover => { if (!self.has-hover) { root.left(); } }
+        clicked => { root.clicked(); }
+        scroll-event(event) => {
+            if (root.wheel-zoom) {
+                if (event.delta-y != 0px) { root.wheel(event.delta-y / 1px); }
+            } else {
+                root.scroll-by(-event.delta-x, -event.delta-y);
+            }
+            accept
+        }
+    }
+
+    // Scroll bars.
+    if root.max-scroll-x > 0px: Rectangle {
+        y: root.height - root.bar;
+        width: root.width - (root.max-scroll-y > 0px ? root.bar : 0px);
+        height: root.bar;
+        background: #e6e6e6;
+        private property <length> thumb: max(24px, self.width * min(1.0, root.width / root.content-w));
+        Rectangle {
+            x: (parent.width - parent.thumb) * (clamp(root.scroll-x, 0px, root.max-scroll-x) / root.max-scroll-x);
+            width: parent.thumb;
+            background: #9a9a9a;
+            border-radius: 4px;
+        }
+        TouchArea {
+            moved => { if (self.pressed) { root.scroll-x = root.max-scroll-x * clamp((self.mouse-x - parent.thumb / 2) / max(1px, parent.width - parent.thumb), 0.0, 1.0); } }
+            clicked => { root.scroll-x = root.max-scroll-x * clamp((self.mouse-x - parent.thumb / 2) / max(1px, parent.width - parent.thumb), 0.0, 1.0); }
+        }
+    }
+    if root.max-scroll-y > 0px: Rectangle {
+        x: root.width - root.bar;
+        width: root.bar;
+        height: root.height - (root.max-scroll-x > 0px ? root.bar : 0px);
+        background: #e6e6e6;
+        private property <length> thumb: max(24px, self.height * min(1.0, root.height / root.content-h));
+        Rectangle {
+            y: (parent.height - parent.thumb) * (clamp(root.scroll-y, 0px, root.max-scroll-y) / root.max-scroll-y);
+            height: parent.thumb;
+            background: #9a9a9a;
+            border-radius: 4px;
+        }
+        TouchArea {
+            moved => { if (self.pressed) { root.scroll-y = root.max-scroll-y * clamp((self.mouse-y - parent.thumb / 2) / max(1px, parent.height - parent.thumb), 0.0, 1.0); } }
+            clicked => { root.scroll-y = root.max-scroll-y * clamp((self.mouse-y - parent.thumb / 2) / max(1px, parent.height - parent.thumb), 0.0, 1.0); }
+        }
+    }
+}
+
+// The frame of a modal dialog, drawn over the main window. Place it inside an
+// `if Global.visible:` element that covers the whole window.
+export component ModalFrame inherits Rectangle {
+    in property <string> title;
+    in property <length> frame-width: 400px;
+    in property <length> frame-height: 200px;
+    // false: leave the window behind visible (setup panels over the preview).
+    in property <bool> dim: true;
+    // Top-left of the frame; negative values centre it.
+    in property <length> frame-x: -1px;
+    in property <length> frame-y: -1px;
+    callback close();
+
+    private property <length> drag-x: 0px;
+    private property <length> drag-y: 0px;
+
+    width: 100%;
+    height: 100%;
+    background: root.dim ? #00000060 : transparent;
+    // Swallow every click outside the frame.
+    TouchArea { scroll-event => { accept } }
+
+    Rectangle {
+        x: (root.frame-x < 0px ? (root.width - self.width) / 2 : root.frame-x) + root.drag-x;
+        y: (root.frame-y < 0px ? (root.height - self.height) / 2 : root.frame-y) + root.drag-y;
+        width: root.frame-width;
+        height: root.frame-height + 28px;
+        background: Theme.window;
+        border-width: 1px;
+        border-color: #505050;
+        drop-shadow-blur: 16px;
+        drop-shadow-color: #00000080;
+        TouchArea { scroll-event => { accept } }
+        VerticalLayout {
+            Rectangle {
+                height: 28px;
+                background: Theme.caption;
+                Text { x: 8px; text: root.title; color: Theme.text; font-size: Theme.font; vertical-alignment: center; height: 100%; }
+                TouchArea {
+                    moved => {
+                        if (self.pressed) {
+                            root.drag-x += self.mouse-x - self.pressed-x;
+                            root.drag-y += self.mouse-y - self.pressed-y;
+                        }
+                    }
+                }
+                Rectangle {
+                    x: parent.width - 32px;
+                    width: 30px;
+                    height: 26px;
+                    y: 1px;
+                    background: x-touch.has-hover ? #e81123 : transparent;
+                    Text { text: "×"; font-size: 18px; color: x-touch.has-hover ? white : Theme.text; horizontal-alignment: center; vertical-alignment: center; width: 100%; height: 100%; }
+                    x-touch := TouchArea { clicked => { root.close(); } }
+                }
+            }
+            Rectangle {
+                height: root.frame-height;
+                clip: true;
+                @children
+            }
+        }
+    }
+}

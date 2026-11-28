@@ -1,0 +1,240 @@
+// Small widgets shared by the dialogs. The Delphi dialogs used Consolas.
+import { Theme, ComboBox } from "../widgets.slint";
+import { ScrollView } from "std-widgets.slint";
+
+// A TSpeedButton with the dialog fonts.
+export component DlgButton inherits Rectangle {
+    in property <string> text;
+    in property <bool> enabled: true;
+    in property <bool> bold: false;
+    in property <length> font-size: Theme.font;
+    in property <image> glyph;
+    in property <bool> has-glyph: false;
+    callback clicked();
+    height: Theme.button-height;
+    border-width: 1px;
+    border-color: Theme.border;
+    border-radius: 3px;
+    background: !root.enabled ? #e8e8e8 : touch.pressed ? #cce4f7 : touch.has-hover ? #e5f1fb : #fdfdfd;
+    HorizontalLayout {
+        alignment: center;
+        spacing: 4px;
+        if root.has-glyph: VerticalLayout {
+            alignment: center;
+            Image { source: root.glyph; width: 64px; height: 64px; opacity: root.enabled ? 1 : 0.4; }
+        }
+        Text {
+            text: root.text;
+            color: root.enabled ? Theme.text : Theme.text-dim;
+            font-family: Theme.mono;
+            font-size: root.font-size;
+            font-weight: root.bold ? 700 : 400;
+            vertical-alignment: center;
+        }
+    }
+    touch := TouchArea {
+        enabled: root.enabled;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component DlgText inherits Text {
+    in property <bool> bold: false;
+    color: Theme.text;
+    font-family: Theme.mono;
+    font-size: Theme.font;
+    font-weight: self.bold ? 700 : 400;
+    vertical-alignment: center;
+}
+
+// A raised TPanel with a centred caption.
+export component DlgPanel inherits Rectangle {
+    in property <string> text;
+    in property <bool> bold: false;
+    in property <length> font-size: Theme.font;
+    background: Theme.caption;
+    border-width: 1px;
+    border-color: Theme.border;
+    DlgText {
+        text: root.text;
+        bold: root.bold;
+        font-size: root.font-size;
+        width: 100%;
+        height: 100%;
+        horizontal-alignment: center;
+    }
+    @children
+}
+
+// The bevelled area of a TPanel / TGroupBox without a caption.
+export component DlgBox inherits Rectangle {
+    border-width: 1px;
+    border-color: Theme.border;
+    border-radius: 2px;
+}
+
+// Gives a dialog without input fields the keyboard focus, so that keys do not
+// reach the window behind it.
+export component DlgFocus inherits FocusScope {
+    x: 0;
+    y: 0;
+    width: 0;
+    height: 0;
+    init => { self.focus(); }
+}
+
+export struct DlgCheckItem {
+    text: string,
+    checked: bool,
+}
+
+// TCheckListBox: clicking the box toggles, clicking the text only selects.
+export component DlgCheckList inherits Rectangle {
+    in property <[DlgCheckItem]> items;
+    in property <bool> enabled: true;
+    private property <int> current: -1;
+    callback toggled(int);
+    background: root.enabled ? Theme.field : #ececec;
+    border-width: 1px;
+    border-color: Theme.border;
+    ScrollView {
+        x: 1px;
+        y: 1px;
+        width: parent.width - 2px;
+        height: parent.height - 2px;
+        viewport-width: self.visible-width;
+        viewport-height: max(self.visible-height, root.items.length * 17px);
+        for item[i] in root.items: Rectangle {
+            x: 0;
+            y: i * 17px;
+            width: parent.width;
+            height: 17px;
+            background: i == root.current && root.enabled ? Theme.selection-inactive : transparent;
+            TouchArea {
+                enabled: root.enabled;
+                clicked => { root.current = i; }
+            }
+            Rectangle {
+                x: 3px;
+                y: 2px;
+                width: 13px;
+                height: 13px;
+                border-width: 1px;
+                border-color: root.enabled ? #505050 : #a0a0a0;
+                background: root.enabled ? white : #e4e4e4;
+                if item.checked: Path {
+                    width: 100%;
+                    height: 100%;
+                    viewbox-width: 13;
+                    viewbox-height: 13;
+                    commands: "M 3 6 L 5.5 9 L 10 3.5";
+                    stroke: root.enabled ? #101010 : #909090;
+                    stroke-width: 2px;
+                    fill: transparent;
+                }
+                TouchArea {
+                    enabled: root.enabled;
+                    clicked => { root.current = i; root.toggled(i); }
+                }
+            }
+            DlgText {
+                x: 21px;
+                width: parent.width - 22px;
+                height: 100%;
+                text: item.text;
+                color: root.enabled ? Theme.text : Theme.text-dim;
+                overflow: elide;
+            }
+        }
+    }
+}
+
+// TTrackBar with integer positions minimum..maximum.
+export component DlgTrackBar inherits Rectangle {
+    in property <int> minimum: 1;
+    in property <int> maximum: 4;
+    in property <int> value: 1;
+    in property <bool> enabled: true;
+    callback changed-to(int);
+    private property <length> inset: 7px;
+    private property <length> span: self.width - 2 * self.inset;
+    function pick(x: length) {
+        root.changed-to(root.minimum + round(clamp((x - root.inset) / root.span, 0.0, 1.0) * (root.maximum - root.minimum)));
+    }
+    Rectangle {
+        x: root.inset;
+        y: 8px;
+        width: root.span;
+        height: 3px;
+        background: #c8c8c8;
+    }
+    for i in root.maximum - root.minimum + 1: Rectangle {
+        x: root.inset + root.span * (i / (root.maximum - root.minimum)) - 0.5px;
+        y: 19px;
+        width: 1px;
+        height: 4px;
+        background: #707070;
+    }
+    Rectangle {
+        x: root.inset + root.span * ((root.value - root.minimum) / (root.maximum - root.minimum)) - 5px;
+        y: 1px;
+        width: 10px;
+        height: 17px;
+        border-radius: 2px;
+        background: root.enabled ? Theme.selection : #a8a8a8;
+    }
+    touch := TouchArea {
+        enabled: root.enabled;
+        pointer-event(event) => {
+            if (event.button == PointerEventButton.left && event.kind == PointerEventKind.down) { root.pick(self.mouse-x); }
+        }
+        moved => { if (self.pressed) { root.pick(self.mouse-x); } }
+    }
+}
+
+// A one-menu menu bar (the TMainMenu of a dialog).
+export component DlgMenuBar inherits Rectangle {
+    in property <string> title: "Action";
+    in property <[string]> items;
+    in property <[string]> shortcuts;
+    callback activated(int);
+    height: 22px;
+    background: #fbfbfb;
+    Rectangle {
+        x: 2px;
+        width: caption.preferred-width + 16px;
+        height: 100%;
+        background: touch.has-hover ? #e5f1fb : transparent;
+        caption := Text { text: root.title; color: Theme.text; font-size: Theme.font; width: 100%; height: 100%; horizontal-alignment: center; vertical-alignment: center; }
+        touch := TouchArea { clicked => { menu.show(); } }
+    }
+    menu := PopupWindow {
+        x: 2px;
+        y: 22px;
+        Rectangle {
+            background: #f9f9f9;
+            border-width: 1px;
+            border-color: Theme.border;
+            drop-shadow-blur: 6px;
+            drop-shadow-color: #00000060;
+            VerticalLayout {
+                padding: 2px;
+                for item[i] in root.items: Rectangle {
+                    height: 24px;
+                    min-width: 220px;
+                    background: item-touch.has-hover ? #cce4f7 : transparent;
+                    Text { x: 10px; text: item; color: Theme.text; font-size: Theme.font; height: 100%; vertical-alignment: center; }
+                    Text {
+                        x: parent.width - self.width - 10px;
+                        text: i < root.shortcuts.length ? root.shortcuts[i] : "";
+                        color: Theme.text-dim;
+                        font-size: Theme.font;
+                        height: 100%;
+                        vertical-alignment: center;
+                    }
+                    item-touch := TouchArea { clicked => { root.activated(i); } }
+                }
+            }
+        }
+    }
+}

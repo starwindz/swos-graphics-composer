@@ -1,0 +1,151 @@
+// State of the main form (TfrmMain), filled and read by app/controller*.cpp.
+import { ListRow } from "../widgets.slint";
+
+export global MainActions {
+    // Buttons, menu items, check boxes.
+    callback command(string);
+    // list ids: 0 default sheets, 1 Amiga sheets, 2 Amiga files, 3 sheets,
+    // 4 sheet files, 5 pitch components, 6 pitch component files.
+    callback list-clicked(int, int);
+    callback list-moved(int, int);          // selection moved without a click
+    callback list-double-clicked(int, int);
+    callback list-hovered(int);
+    // A combo box: id and the new index.
+    callback combo(string, int);
+    // The mouse over the pitch preview: view position and scroll position (px).
+    callback pitch-moved(float, float, float, float);
+    callback pitch-pressed(int, bool, float, float);  // button, on the cursor, window x, y
+    // The wheel over a preview: 0 sheet, 1 component, 2 pitch.
+    callback wheel(int, float);
+}
+
+export global MainState {
+    in property <string> caption: "SWOS Graphics Composer";
+    in property <bool> developers;
+    in property <int> edit-mode;            // 0 SWOS 2020, 1 Amiga
+    // 0 Default Sprites, 1 Sprites (Amiga), 2 Sprites (PC), 3 Pitches, 4 Debug, 5 Temp
+    in property <int> tab: 3;
+    // 0 Component Preview, 1 Pitch Preview, 2 Pitch Preview (Amiga), 3 Tutorial, 4 Note
+    in property <int> preview-tab: 1;
+    in property <bool> pitch-tabs-visible: true;
+    in property <int> pitch-no;
+    // SetFocus: 1 sheet files, 2 Amiga files, 3 component files.
+    in property <int> focus-target;
+    in property <int> focus-tick;
+}
+
+// Menu check marks and enabled states.
+export global MainMenu {
+    in property <bool> open-folder-after;
+    in property <bool> gimp;
+    in property <bool> usenti;
+    in property <bool> photoshop;
+    in property <bool> spacing-on;
+    in property <bool> spacing-off;
+    in property <bool> snap-on;
+    in property <bool> snap-off;
+    in property <bool> monitor1;
+    in property <bool> monitor2;
+    in property <bool> maximize;
+    in property <bool> adjust-color-enabled;
+}
+
+export global MainSprites {
+    in property <[ListRow]> default-rows;
+    in-out property <int> default-current: -1;
+    in property <image> default-preview;
+
+    in property <[ListRow]> setup-rows;
+    in-out property <int> setup-current: -1;
+    in property <[ListRow]> files;
+    in-out property <int> file-current: -1;
+    in property <string> files-caption: "Sprite Sheet Files";
+    in-out property <int> scale-index: 7;
+    in property <float> zoom: 1;
+    in property <image> preview;
+
+    in property <[ListRow]> amiga-setup-rows;
+    in-out property <int> amiga-setup-current: -1;
+    in property <[ListRow]> amiga-files;
+    in-out property <int> amiga-file-current: -1;
+    in property <string> amiga-files-caption: "Sprite Sheet Files";
+    in-out property <int> amiga-scale-index: 7;
+    in property <float> amiga-zoom: 1;
+    in property <image> amiga-preview;
+}
+
+export global MainPitch {
+    in property <[ListRow]> layer-rows;
+    in-out property <int> layer-current: -1;
+    in property <[ListRow]> files;
+    in-out property <int> file-current: -1;
+    in property <string> files-caption: "Pitch Component Files";
+
+    // "Common" check boxes
+    in property <bool> revolving: true;
+    in property <bool> corner-flags: true;
+    in property <bool> improved-palette: true;
+    in property <bool> common-enabled: true;
+    in property <bool> setup-enabled: true;
+    in property <bool> run-swos;
+    in property <bool> buttons-enabled: true;    // New .. Redraw
+
+    // The adboards layout panel
+    in property <bool> layout-visible;
+    in property <image> layout-image;
+    in property <[bool]> layout-checks: [true, false, false, false, false, false, false, false];
+    in property <bool> layout-enabled: true;
+
+    // Component Preview
+    in-out property <int> layer-scale-index: 2;
+    in property <float> layer-zoom: 1;
+    in property <int> layer-center-tick;
+    in property <image> layer-image;
+
+    // Pitch Preview
+    in-out property <int> pitch-scale-index: 2;
+    in property <float> pitch-zoom: 1;
+    in property <int> pitch-center-tick;
+    in property <image> pitch-image;
+    in-out property <int> pitch-type;
+    in-out property <bool> tile-info: true;
+    in property <string> max-tiles;
+    // shpPitchPreview, relative to the view
+    in property <bool> cursor-visible;
+    in property <float> cursor-x;
+    in property <float> cursor-y;
+    in property <float> cursor-width;
+    in property <float> cursor-height;
+    in property <color> cursor-color: #ffff00;
+    in property <string> cursor-hint;
+
+    // Pitch Preview (Amiga)
+    in-out property <int> amiga-scale-index: 2;
+    in property <float> amiga-zoom: 1;
+    in property <int> amiga-center-tick;
+    in property <image> amiga-image;
+    in-out property <bool> amiga-tile-info: true;
+    in property <string> amiga-max-tiles;
+
+    // Tutorial and Note
+    in property <image> tutorial-image;
+    in property <string> tutorial-info;
+    in property <bool> tutorial-buttons: true;
+    in-out property <string> note;
+}
+
+// The two popup menus of the pitch preview.
+export global MainPopup {
+    in property <int> tick;
+    in property <int> kind;                 // 0 adboards, 1 other component
+    in property <float> x;                  // window position
+    in property <float> y;
+    in property <string> select-caption: "Select an adboard";
+    in property <bool> randomize-enabled: true;
+    in property <bool> crowd-visible;
+}
+
+export global MainDebug {
+    in property <string> memo;
+    in property <image> picture;
+}

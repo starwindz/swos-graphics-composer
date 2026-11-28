@@ -1,0 +1,501 @@
+// The "Pitches" tab with its preview sub-tabs.
+import { Theme, SButton, Caption, GList, ImageView, ListRow, TextEdit } from "../widgets.slint";
+import { MainActions, MainState, MainPitch } from "main_state.slint";
+import { MainTab, MainCheck, MainCombo, MainScales, MainGroup } from "main_common.slint";
+
+// The left half: common options, component list, component files.
+component MainPitchLists inherits Rectangle {
+    width: 624px;
+
+    private property <int> focus-tick: MainState.focus-tick;
+    changed focus-tick => {
+        if (MainState.focus-target == 3 && !MainPitch.layout-visible) { component-files.take-focus(); }
+    }
+
+    // --- Common ---
+    Rectangle {
+        x: 2px;
+        y: 2px;
+        width: 316px;
+        height: 104px;
+        border-width: 1px;
+        border-color: Theme.border;
+        Caption { x: 3px; y: 3px; width: 310px; text: "Common"; }
+        MainCheck { x: 14px; y: 36px; text: "Enable revolving adboards"; checked: MainPitch.revolving; enabled: MainPitch.common-enabled; toggled => { MainActions.command("chk-revolving"); } }
+        SButton { x: 217px; y: 34px; width: 78px; height: 22px; text: "Setup"; enabled: MainPitch.setup-enabled; clicked => { MainActions.command("rev-setup"); } }
+        MainCheck { x: 14px; y: 57px; text: "Enable corner flags"; checked: MainPitch.corner-flags; enabled: MainPitch.common-enabled; toggled => { MainActions.command("chk-corner-flags"); } }
+        improved := MainCheck { x: 14px; y: 78px; text: "Improve pitch palette"; hint: "forr soft and wet pitches"; checked: MainPitch.improved-palette; enabled: MainPitch.common-enabled; toggled => { MainActions.command("chk-improved-palette"); } }
+    }
+
+    // --- Component list ---
+    Rectangle {
+        x: 2px;
+        y: 106px;
+        width: 316px;
+        height: parent.height - 108px - 58px;
+        border-width: 1px;
+        border-color: Theme.border;
+        Caption { x: 3px; y: 3px; width: 310px; height: 27px; text: "Component List"; }
+        GList {
+            x: 3px;
+            y: 30px;
+            width: 310px;
+            height: parent.height - 33px;
+            headers: ["folder", "sub folder", "selected file"];
+            widths: [0px, 110px, 196px];
+            grid-lines: true;
+            frame-current: true;
+            key-activates: false;
+            rows: MainPitch.layer-rows;
+            current <=> MainPitch.layer-current;
+            clicked(r) => { MainActions.list-clicked(5, r); }
+            moved-to(r) => { MainActions.list-moved(5, r); }
+            right-clicked(r) => { MainActions.list-moved(5, r); }
+            hovered(r) => { MainActions.list-hovered(5); }
+        }
+    }
+
+    // --- Create & Test ---
+    Rectangle {
+        x: 2px;
+        y: parent.height - 60px;
+        width: 316px;
+        height: 58px;
+        border-width: 1px;
+        border-color: Theme.border;
+        MainGroup {
+            x: 3px;
+            y: 2px;
+            width: 307px;
+            height: 53px;
+            title: "Create & Test";
+            SButton { x: 20px; y: 20px; width: 131px; height: 22px; text: "Create pitch"; clicked => { MainActions.command("create-and-test"); } }
+            MainCheck { x: 180px; y: 22px; text: "Run SWOS"; checked: MainPitch.run-swos; toggled => { MainActions.command("chk-run-swos"); } }
+        }
+    }
+
+    // --- Component files ---
+    Caption { x: 320px; y: 4px; width: 300px; text: MainPitch.files-caption; }
+    component-files := GList {
+        x: 320px;
+        y: 28px;
+        width: 300px;
+        height: parent.height - 89px;
+        visible: !MainPitch.layout-visible;
+        rows: MainPitch.files;
+        current <=> MainPitch.file-current;
+        clicked(r) => { MainActions.list-clicked(6, r); }
+        right-clicked(r) => { MainActions.list-moved(6, r); }
+        hovered(r) => {
+            MainActions.list-hovered(6);
+            self.take-focus();
+        }
+    }
+    if MainPitch.layout-visible: Rectangle {
+        x: 320px;
+        y: 28px;
+        width: 300px;
+        height: parent.height - 89px;
+        background: Theme.panel;
+        border-width: 1px;
+        border-color: Theme.border;
+        clip: true;
+        // imgLayout with its check boxes
+        Rectangle {
+            x: 4px;
+            y: 6px;
+            width: 285px;
+            height: 373px;
+            Image {
+                x: 0;
+                y: 0;
+                width: 100%;
+                height: 100%;
+                source: MainPitch.layout-image;
+                image-fit: contain;
+                image-rendering: smooth;
+                horizontal-alignment: left;
+                vertical-alignment: top;
+            }
+            for box[i] in [
+                { x: 137px, y: 16px, text: "" },
+                { x: 136px, y: 61px, text: "adboards-top" },
+                { x: 39px, y: 97px, text: "adboards-left-top" },
+                { x: 232px, y: 97px, text: "adboards-right-top" },
+                { x: 39px, y: 265px, text: "adboards-left-bottom" },
+                { x: 233px, y: 273px, text: "adboards-right-bottom" },
+                { x: 136px, y: 293px, text: "adboards-bottom" },
+                { x: 136px, y: 344px, text: "adboards-bottom-2" }
+            ]: Rectangle {
+                x: box.x;
+                y: box.y;
+                width: 14px;
+                height: 17px;
+                background: #c0c0c0;
+                MainCheck {
+                    x: 0px;
+                    checked: i < MainPitch.layout-checks.length && MainPitch.layout-checks[i];
+                    enabled: MainPitch.layout-enabled;
+                    toggled => { MainActions.combo("layout-check", i); }
+                }
+            }
+        }
+        MainGroup {
+            x: 10px;
+            y: 382px;
+            width: 280px;
+            height: 72px;
+            title: "Layout";
+            SButton { x: 11px; y: 20px; width: 73px; height: 22px; text: "default"; enabled: MainPitch.layout-enabled; clicked => { MainActions.command("layout-default"); } }
+            SButton { x: 91px; y: 20px; width: 97px; height: 22px; text: "top-bottom-1"; enabled: MainPitch.layout-enabled; clicked => { MainActions.command("layout-top-bottom-1"); } }
+            SButton { x: 91px; y: 44px; width: 97px; height: 22px; text: "top-bottom-2"; enabled: MainPitch.layout-enabled; clicked => { MainActions.command("layout-top-bottom-2"); } }
+            SButton { x: 196px; y: 20px; width: 75px; height: 22px; text: "4-way-1"; enabled: MainPitch.layout-enabled; clicked => { MainActions.command("layout-4-way-1"); } }
+            SButton { x: 196px; y: 44px; width: 75px; height: 22px; text: "4-way-2"; enabled: MainPitch.layout-enabled; clicked => { MainActions.command("layout-4-way-2"); } }
+        }
+    }
+
+    for b in [
+        { text: "New", id: "pl-new", x: 2px, y: 3px },
+        { text: "Rename", id: "pl-rename", x: 77px, y: 3px },
+        { text: "Save as", id: "pl-save-as", x: 151px, y: 3px },
+        { text: "Delete", id: "pl-delete", x: 225px, y: 3px },
+        { text: "Edit", id: "pl-edit", x: 2px, y: 27px },
+        { text: "Refresh", id: "pl-refresh", x: 77px, y: 27px },
+        { text: "Open folder", id: "pl-open-folder", x: 151px, y: 27px },
+        { text: "Redraw", id: "pl-redraw", x: 225px, y: 27px }
+    ]: SButton {
+        x: 322px + b.x;
+        y: root.height - 59px + b.y;
+        width: 70px;
+        height: 22px;
+        text: b.text;
+        font-size: b.id == "pl-open-folder" ? 11.5px : Theme.font;
+        enabled: MainPitch.buttons-enabled;
+        clicked => { MainActions.command(b.id); }
+    }
+}
+
+component MainComponentPreview inherits Rectangle {
+    private property <int> center-tick: MainPitch.layer-center-tick;
+    changed center-tick => { view.center-on(336, 0); }
+
+    Rectangle {
+        height: 24px;
+        y: 0;
+        border-width: 1px;
+        border-color: Theme.border;
+        Text { x: parent.width - 163px; text: "Image Scale"; color: Theme.text; font-size: Theme.font; vertical-alignment: center; height: 100%; }
+        MainCombo {
+            x: parent.width - 80px;
+            y: 1px;
+            width: 78px;
+            model: MainScales.items;
+            current-index <=> MainPitch.layer-scale-index;
+            selected => { MainActions.combo("layer-scale", self.current-index); }
+        }
+    }
+    view := ImageView {
+        x: 0;
+        y: 24px;
+        width: 100%;
+        height: parent.height - 24px;
+        align-top-left: true;
+        wheel-zoom: true;
+        source: MainPitch.layer-image;
+        zoom: MainPitch.layer-zoom;
+        private property <length> drag-x;
+        private property <length> drag-y;
+        private property <bool> dragging;
+        pressed(ix, iy, button, wx, wy) => {
+            self.drag-x = wx - self.absolute-position.x;
+            self.drag-y = wy - self.absolute-position.y;
+            self.dragging = true;
+        }
+        released => { self.dragging = false; }
+        moved(ix, iy, vx, vy) => {
+            if (self.dragging) {
+                self.scroll-x = self.shown-scroll-x;
+                self.scroll-y = self.shown-scroll-y;
+                self.scroll-by(self.drag-x - vx, self.drag-y - vy);
+                self.drag-x = vx;
+                self.drag-y = vy;
+            }
+        }
+        wheel(delta) => { MainActions.wheel(1, delta); }
+    }
+}
+
+component MainPitchPreview inherits Rectangle {
+    private property <int> center-tick: MainPitch.pitch-center-tick;
+    changed center-tick => { view.center-on(336, 0); }
+
+    // imgPitchPreview takes the focus when the mouse moves over it.
+    focus-sink := FocusScope { width: 0px; height: 0px; }
+
+    Rectangle {
+        y: 0;
+        height: 24px;
+        border-width: 1px;
+        border-color: Theme.border;
+        SButton { x: 5px; y: 3px; width: 90px; height: 18px; text: "Check tiles"; clicked => { MainActions.command("check-tiles"); } }
+        MainCheck { x: 101px; y: 4px; text: "Show Tile Info"; checked: MainPitch.tile-info; toggled => { MainPitch.tile-info = !MainPitch.tile-info; } }
+        Text { x: 247px; width: parent.width - 247px - 328px; text: MainPitch.max-tiles; color: Theme.text; font-size: Theme.font; vertical-alignment: center; height: 100%; overflow: elide; }
+        Text { x: parent.width - 320px; text: "Pitch Type"; color: Theme.text; font-size: Theme.font; vertical-alignment: center; height: 100%; }
+        MainCombo {
+            x: parent.width - 252px;
+            y: 1px;
+            width: 86px;
+            model: ["Normal", "Soft", "Hard", "Dry", "Wet", "Frozen", "Muddy"];
+            current-index <=> MainPitch.pitch-type;
+            selected => { MainActions.combo("pitch-type", self.current-index); }
+        }
+        Text { x: parent.width - 158px; text: "Image Scale"; color: Theme.text; font-size: Theme.font; vertical-alignment: center; height: 100%; }
+        MainCombo {
+            x: parent.width - 80px;
+            y: 1px;
+            width: 78px;
+            model: MainScales.items;
+            current-index <=> MainPitch.pitch-scale-index;
+            selected => { MainActions.combo("pitch-scale", self.current-index); }
+        }
+    }
+    area := Rectangle {
+        x: 0;
+        y: 24px;
+        width: 100%;
+        height: parent.height - 24px;
+        clip: true;
+
+        view := ImageView {
+            x: 0;
+            y: 0;
+            width: 100%;
+            height: 100%;
+            align-top-left: true;
+            wheel-zoom: true;
+            smooth: MainPitch.pitch-zoom < 1;
+            source: MainPitch.pitch-image;
+            zoom: MainPitch.pitch-zoom;
+            private property <length> drag-x;
+            private property <length> drag-y;
+            private property <bool> dragging;
+            function on-cursor(vx: length, vy: length) -> bool {
+                MainPitch.cursor-visible
+                    && vx >= MainPitch.cursor-x * 1px && vx < (MainPitch.cursor-x + MainPitch.cursor-width) * 1px
+                    && vy >= MainPitch.cursor-y * 1px && vy < (MainPitch.cursor-y + MainPitch.cursor-height) * 1px
+            }
+            pressed(ix, iy, button, wx, wy) => {
+                shape-hint.over = false;
+                if (!self.on-cursor(wx - self.absolute-position.x, wy - self.absolute-position.y)) {
+                    self.drag-x = wx - self.absolute-position.x;
+                    self.drag-y = wy - self.absolute-position.y;
+                    self.dragging = true;
+                }
+                MainActions.pitch-pressed(button, self.on-cursor(wx - self.absolute-position.x, wy - self.absolute-position.y), wx / 1px, wy / 1px);
+            }
+            released => { self.dragging = false; }
+            moved(ix, iy, vx, vy) => {
+                shape-hint.mouse-x = vx;
+                shape-hint.mouse-y = vy;
+                shape-hint.over = self.on-cursor(vx, vy);
+                // The shape swallows the mouse while it is under it.
+                if (!self.on-cursor(vx, vy) || self.dragging) {
+                    focus-sink.focus();
+                    if (self.dragging) {
+                        self.scroll-x = self.shown-scroll-x;
+                        self.scroll-y = self.shown-scroll-y;
+                        self.scroll-by(self.drag-x - vx, self.drag-y - vy);
+                        self.drag-x = vx;
+                        self.drag-y = vy;
+                    }
+                    MainActions.pitch-moved(vx / 1px, vy / 1px, self.shown-scroll-x / 1px, self.shown-scroll-y / 1px);
+                }
+            }
+            left => { shape-hint.over = false; }
+            wheel(delta) => { MainActions.wheel(2, delta); }
+        }
+        // shpPitchPreview
+        if MainPitch.cursor-visible: Rectangle {
+            x: MainPitch.cursor-x * 1px;
+            y: MainPitch.cursor-y * 1px;
+            width: MainPitch.cursor-width * 1px;
+            height: MainPitch.cursor-height * 1px;
+            border-width: 2px;
+            border-color: MainPitch.cursor-color;
+        }
+        // Its hint (lime, after 500 ms, for 4.5 s).
+        shape-hint := Rectangle {
+            property <bool> over;
+            property <bool> shown;
+            property <length> mouse-x;
+            property <length> mouse-y;
+            changed over => { if (!self.over) { self.shown = false; } }
+            Timer {
+                interval: 500ms;
+                running: shape-hint.over && !shape-hint.shown;
+                triggered => {
+                    shape-hint.x = min(shape-hint.mouse-x + 4px, area.width - shape-hint.width);
+                    shape-hint.y = min(shape-hint.mouse-y + 20px, area.height - shape-hint.height);
+                    shape-hint.shown = true;
+                    hide-timer.running = true;
+                }
+            }
+            hide-timer := Timer {
+                interval: 4500ms;
+                running: false;
+                triggered => { self.running = false; shape-hint.width = 0px; }
+            }
+            changed shown => {
+                if (self.shown) { self.width = hint-text.preferred-width + 10px; }
+                else { hide-timer.running = false; }
+            }
+            visible: self.over && self.shown && MainPitch.cursor-visible;
+            x: 0px;
+            y: 0px;
+            width: 0px;
+            height: hint-text.preferred-height + 6px;
+            background: #00ff00;
+            border-width: self.width > 0px ? 1px : 0px;
+            border-color: #404040;
+            clip: true;
+            hint-text := Text { x: 5px; y: 3px; text: MainPitch.cursor-hint; color: black; font-size: Theme.font; }
+        }
+    }
+}
+
+component MainPitchPreviewAmiga inherits Rectangle {
+    private property <int> center-tick: MainPitch.amiga-center-tick;
+    changed center-tick => { view.center-on(336, 0); }
+
+    Rectangle {
+        y: 0;
+        height: 24px;
+        border-width: 1px;
+        border-color: Theme.border;
+        SButton { x: 5px; y: 3px; width: 90px; height: 18px; text: "Check tiles"; clicked => { MainActions.command("check-tiles-amiga"); } }
+        MainCheck { x: 101px; y: 4px; text: "Show Tile Info"; checked: MainPitch.amiga-tile-info; toggled => { MainPitch.amiga-tile-info = !MainPitch.amiga-tile-info; } }
+        Text { x: 249px; width: parent.width - 249px - 170px; text: MainPitch.amiga-max-tiles; color: Theme.text; font-size: Theme.font; vertical-alignment: center; height: 100%; overflow: elide; }
+        Text { x: parent.width - 158px; text: "Image Scale"; color: Theme.text; font-size: Theme.font; vertical-alignment: center; height: 100%; }
+        MainCombo {
+            x: parent.width - 80px;
+            y: 1px;
+            width: 78px;
+            model: MainScales.items;
+            current-index <=> MainPitch.amiga-scale-index;
+            selected => { MainActions.combo("amiga-pitch-scale", self.current-index); }
+        }
+    }
+    view := ImageView {
+        x: 0;
+        y: 24px;
+        width: 100%;
+        height: parent.height - 24px;
+        align-top-left: true;
+        source: MainPitch.amiga-image;
+        zoom: MainPitch.amiga-zoom;
+        smooth: MainPitch.amiga-zoom < 1;
+        private property <length> drag-x;
+        private property <length> drag-y;
+        private property <bool> dragging;
+        pressed(ix, iy, button, wx, wy) => {
+            self.drag-x = wx - self.absolute-position.x;
+            self.drag-y = wy - self.absolute-position.y;
+            self.dragging = true;
+        }
+        released => { self.dragging = false; }
+        moved(ix, iy, vx, vy) => {
+            if (self.dragging) {
+                self.scroll-x = self.shown-scroll-x;
+                self.scroll-y = self.shown-scroll-y;
+                self.scroll-by(self.drag-x - vx, self.drag-y - vy);
+                self.drag-x = vx;
+                self.drag-y = vy;
+            }
+        }
+    }
+}
+
+component MainTutorial inherits Rectangle {
+    Rectangle {
+        y: 0;
+        height: 32px;
+        border-width: 1px;
+        border-color: Theme.border;
+        Rectangle {
+            x: 8px;
+            y: 5px;
+            width: 97px;
+            height: 22px;
+            border-width: 1px;
+            border-color: Theme.border;
+            Text { text: MainPitch.tutorial-info; color: Theme.text; font-size: Theme.font; horizontal-alignment: center; vertical-alignment: center; width: 100%; height: 100%; }
+        }
+        SButton { x: 109px; y: 5px; width: 23px; height: 22px; text: "<"; enabled: MainPitch.tutorial-buttons; clicked => { MainActions.command("tutorial-left"); } }
+        SButton { x: 135px; y: 5px; width: 23px; height: 22px; text: ">"; enabled: MainPitch.tutorial-buttons; clicked => { MainActions.command("tutorial-right"); } }
+    }
+    ImageView {
+        x: 0;
+        y: 32px;
+        width: 100%;
+        height: parent.height - 32px;
+        fit: true;
+        smooth: true;
+        source: MainPitch.tutorial-image;
+        clicked => { MainActions.command("tutorial-right"); }
+    }
+}
+
+export component MainPitchesPage inherits Rectangle {
+    MainPitchLists {
+        x: 0;
+        y: 0;
+        height: 100%;
+    }
+
+    right := Rectangle {
+        x: 628px;
+        y: 4px;
+        width: parent.width - 632px;
+        height: parent.height - 8px;
+        HorizontalLayout {
+            x: 0;
+            y: 0;
+            height: 24px;
+            alignment: start;
+            MainTab { text: "Component Preview"; active: MainState.preview-tab == 0; clicked => { MainActions.combo("preview-tab", 0); } }
+            if MainState.edit-mode == 0: MainTab { text: "Pitch Preview"; active: MainState.preview-tab == 1; clicked => { MainActions.combo("preview-tab", 1); } }
+            if MainState.edit-mode != 0: MainTab { text: "Pitch Preview"; active: MainState.preview-tab == 2; clicked => { MainActions.combo("preview-tab", 2); } }
+            MainTab { text: "Tutorial"; active: MainState.preview-tab == 3; clicked => { MainActions.combo("preview-tab", 3); } }
+            MainTab { text: "Note"; active: MainState.preview-tab == 4; clicked => { MainActions.combo("preview-tab", 4); } }
+        }
+        Rectangle {
+            x: 0;
+            y: 24px;
+            width: 100%;
+            height: parent.height - 24px;
+            border-width: 1px;
+            border-color: Theme.border;
+            background: #ffffff;
+        }
+        // All pages stay alive so that scroll positions survive switching.
+        for page in 1: Rectangle {
+            x: 3px;
+            y: 27px;
+            width: right.width - 6px;
+            height: right.height - 30px;
+            background: Theme.panel;
+            MainComponentPreview { x: 0; y: 0; width: 100%; height: 100%; visible: MainState.preview-tab == 0; }
+            MainPitchPreview { x: 0; y: 0; width: 100%; height: 100%; visible: MainState.preview-tab == 1; }
+            MainPitchPreviewAmiga { x: 0; y: 0; width: 100%; height: 100%; visible: MainState.preview-tab == 2; }
+            MainTutorial { x: 0; y: 0; width: 100%; height: 100%; visible: MainState.preview-tab == 3; }
+            if MainState.preview-tab == 4: TextEdit {
+                x: 0;
+                y: 0;
+                width: 100%;
+                height: 100%;
+                font-size: Theme.font;
+                text <=> MainPitch.note;
+            }
+        }
+    }
+}

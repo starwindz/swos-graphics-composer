@@ -8,3 +8,7 @@
 # IDE files regenerated when the project is opened or built
 /sprite-analysis/graphicsComposer.identcache
 /sprite-analysis/graphicsComposer.dproj.local
+
+# C++ port: build tree (executable and runtime data) and fetched SDKs
+/build/
+/third_party/

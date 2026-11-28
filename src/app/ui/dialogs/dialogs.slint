@@ -1,0 +1,26 @@
+// The dialogs (every form but the main one). A dialog that can be opened from
+// another one comes after it, so that it is drawn on top.
+import { DlgName, DlgNameForm } from "names.slint";
+import { DlgSelectProject, DlgSelectProjectForm, DlgProjects, DlgProjectsForm, DlgImport, DlgImportForm } from "project.slint";
+import { DlgRevAds, DlgRevAdsForm, DlgSelector, DlgSelectorForm, DlgAdSetup, DlgAdSetupForm } from "adboards.slint";
+import { DlgCrowd, DlgCrowdForm, DlgShadow, DlgShadowForm, DlgCredits, DlgCreditsForm } from "misc.slint";
+import { DlgRandom, DlgRandomForm, DlgPreview, DlgPreviewForm, DlgBrowse, DlgBrowseForm, DlgCheckItem } from "pitches.slint";
+
+export { DlgName, DlgSelectProject, DlgProjects, DlgImport, DlgRevAds, DlgSelector, DlgAdSetup,
+         DlgCrowd, DlgShadow, DlgCredits, DlgRandom, DlgPreview, DlgBrowse, DlgCheckItem }
+
+export component DialogLayer inherits Rectangle {
+    if DlgSelectProject.visible: DlgSelectProjectForm {}
+    if DlgProjects.visible: DlgProjectsForm {}
+    if DlgImport.visible: DlgImportForm {}
+    if DlgRevAds.visible: DlgRevAdsForm {}
+    if DlgSelector.visible: DlgSelectorForm {}
+    if DlgAdSetup.visible: DlgAdSetupForm {}
+    if DlgCrowd.visible: DlgCrowdForm {}
+    if DlgShadow.visible: DlgShadowForm {}
+    if DlgRandom.visible: DlgRandomForm {}
+    if DlgPreview.visible: DlgPreviewForm {}
+    if DlgBrowse.visible: DlgBrowseForm {}
+    if DlgCredits.visible: DlgCreditsForm {}
+    if DlgName.visible: DlgNameForm {}
+}

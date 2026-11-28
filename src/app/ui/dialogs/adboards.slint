@@ -1,0 +1,193 @@
+// set_adboard_revolving, adboard_selector and adboard_setup.
+import { Theme, ModalFrame, ComboBox } from "../widgets.slint";
+import { DlgButton, DlgText, DlgPanel, DlgBox, DlgFocus, DlgTrackBar } from "common.slint";
+
+export global DlgRevAds {
+    in property <bool> visible;
+    in property <image> sheet;       // imgAboards
+    callback slot(int);              // gAdboardSelection
+    callback ok();
+    callback close();
+}
+
+export component DlgRevAdsForm inherits ModalFrame {
+    title: "Set revolving adboards";
+    frame-width: 369px;
+    frame-height: 244px;
+    close => { DlgRevAds.close(); }
+    DlgFocus {}
+    DlgText { x: 8px; y: 24px; width: 65px; height: 41px; text: "Left"; bold: true; font-size: 16px; horizontal-alignment: right; }
+    DlgText { x: 8px; y: 85px; width: 65px; height: 41px; text: "Center"; bold: true; font-size: 16px; horizontal-alignment: right; }
+    DlgText { x: 8px; y: 143px; width: 65px; height: 41px; text: "Right"; bold: true; font-size: 16px; horizontal-alignment: right; }
+    Image {
+        x: 80px; y: 24px; width: 256px; height: 180px;
+        source: DlgRevAds.sheet;
+        image-fit: fill;
+        image-rendering: pixelated;
+    }
+    for button in [
+        { y: 24px, slot: 0 }, { y: 37px, slot: 1 }, { y: 49px, slot: 2 },
+        { y: 85px, slot: 5 }, { y: 97px, slot: 6 }, { y: 109px, slot: 7 },
+        { y: 144px, slot: 10 }, { y: 156px, slot: 11 }, { y: 168px, slot: 12 },
+    ]: DlgButton {
+        x: 337px; y: button.y; width: 24px; height: 12px;
+        clicked => { DlgRevAds.slot(button.slot); }
+    }
+    // btnCancel of the original lies below the client area and is never seen.
+    DlgButton { x: 167px; y: 216px; width: 80px; height: 25px; text: "OK"; bold: true; clicked => { DlgRevAds.ok(); } }
+}
+
+export global DlgSelector {
+    in property <bool> visible;
+    in property <[string]> files;
+    in-out property <int> file-index;
+    in property <image> sheet;          // imgAdboard
+    in property <image> current;        // imgCurrentAdboard
+    in property <int> cursor-left;      // imgCursor, dialog coordinates of the original
+    in property <int> cursor-top;
+    callback file-picked();
+    callback mouse-moved(int, int);     // in the 576x576 picture
+    callback picture-clicked(int, int);
+    callback cancel();
+    callback close();
+}
+
+// The original was 641 high with the picture at y = 56. The top strip is
+// narrower here, and the picture shrinks when the window (below its menu bar)
+// is not high enough for its 576 pixels; positions are still reported in them.
+export component DlgSelectorForm inherits ModalFrame {
+    title: "Adboard Selector";
+    frame-width: 602px;
+    frame-height: min(611px, root.height - 28px);
+    close => { DlgSelector.close(); }
+    private property <length> side: min(576px, root.frame-height - 35px);
+    private property <float> scale: root.side / 576px;
+    private property <length> picture-x: (root.frame-width - root.side) / 2;
+    DlgFocus {}
+    picture := Rectangle {
+        x: root.picture-x; y: 34px; width: root.side; height: root.side;
+        Image {
+            width: 100%; height: 100%;
+            source: DlgSelector.sheet;
+            image-fit: fill;
+            image-rendering: pixelated;
+        }
+        TouchArea {
+            function ix() -> int { clamp(floor(self.mouse-x / 1px / root.scale), 0, 575) }
+            function iy() -> int { clamp(floor(self.mouse-y / 1px / root.scale), 0, 575) }
+            pointer-event(event) => {
+                if (event.kind == PointerEventKind.move) { DlgSelector.mouse-moved(self.ix(), self.iy()); }
+            }
+            clicked => { DlgSelector.picture-clicked(self.ix(), self.iy()); }
+        }
+    }
+    Image {
+        // the original's picture began at (16, 56)
+        x: root.picture-x + (DlgSelector.cursor-left - 16) * root.scale * 1px;
+        y: 34px + (DlgSelector.cursor-top - 56) * root.scale * 1px;
+        width: 16px; height: 12px;
+        source: @image-url("../images/dlg-adboard-cursor.png");
+        image-rendering: pixelated;
+    }
+    Image {
+        x: 252px; y: 11px; width: 256px; height: 12px;
+        source: DlgSelector.current;
+        image-fit: fill;
+        image-rendering: pixelated;
+    }
+    DlgButton { x: 521px; y: 6px; width: 72px; height: 22px; text: "Cancel"; bold: true; font-size: 11px; clicked => { DlgSelector.cancel(); } }
+    ComboBox {
+        x: 15px; y: 3px; width: 231px; height: 28px;
+        model: DlgSelector.files;
+        current-index <=> DlgSelector.file-index;
+        selected => { DlgSelector.file-picked(); }
+    }
+}
+
+export global DlgAdSetup {
+    in property <bool> visible;
+    in property <[string]> text-colors;
+    in property <[string]> background-colors;
+    in property <[string]> upper-colors;
+    in property <[string]> lower-colors;
+    in property <[string]> shadow-colors;
+    in-out property <int> text-color;
+    in-out property <int> background-color;
+    in-out property <int> upper-color;
+    in-out property <int> lower-color;
+    in-out property <int> shadow-color;
+    in property <bool> text-enabled;
+    in property <bool> background-enabled;
+    in property <bool> movement-enabled;
+    in property <int> move-speed: 1;       // trkMoveSpeed.Position
+    callback option-changed();
+    callback speed-changed(int);
+    callback move(int, int);
+    callback move-reset();
+    callback close();
+}
+
+export component DlgAdSetupForm inherits ModalFrame {
+    title: "Adboard Setup";
+    frame-width: 208px;
+    frame-height: 307px;
+    // Over the layer lists, so that the pitch preview stays visible.
+    dim: false;
+    frame-x: 405px;
+    frame-y: 150px;
+    close => { DlgAdSetup.close(); }
+    DlgFocus {}
+    DlgPanel { x: 8px; y: 8px; width: 73px; height: 21px; text: "Colors"; }
+    DlgBox { x: 7px; y: 29px; width: 194px; height: 169px; }
+    DlgText { x: 14px; y: 41px; width: 83px; height: 27px; text: "Text"; font-size: 11px; horizontal-alignment: right; }
+    DlgText { x: 8px; y: 70px; width: 89px; height: 27px; text: "Background"; font-size: 11px; horizontal-alignment: right; }
+    DlgText { x: 10px; y: 100px; width: 87px; height: 27px; text: "Upper Border"; font-size: 11px; horizontal-alignment: right; }
+    DlgText { x: 8px; y: 129px; width: 89px; height: 27px; text: "Lower Border"; font-size: 11px; horizontal-alignment: right; }
+    DlgText { x: 24px; y: 158px; width: 73px; height: 27px; text: "Shadow"; font-size: 11px; horizontal-alignment: right; }
+    ComboBox {
+        x: 101px; y: 41px; width: 94px; height: 27px;
+        enabled: DlgAdSetup.text-enabled;
+        model: DlgAdSetup.text-colors;
+        current-index <=> DlgAdSetup.text-color;
+        selected => { DlgAdSetup.option-changed(); }
+    }
+    ComboBox {
+        x: 101px; y: 70px; width: 94px; height: 27px;
+        enabled: DlgAdSetup.background-enabled;
+        model: DlgAdSetup.background-colors;
+        current-index <=> DlgAdSetup.background-color;
+        selected => { DlgAdSetup.option-changed(); }
+    }
+    ComboBox {
+        x: 101px; y: 100px; width: 94px; height: 27px;
+        model: DlgAdSetup.upper-colors;
+        current-index <=> DlgAdSetup.upper-color;
+        selected => { DlgAdSetup.option-changed(); }
+    }
+    ComboBox {
+        x: 101px; y: 129px; width: 94px; height: 27px;
+        model: DlgAdSetup.lower-colors;
+        current-index <=> DlgAdSetup.lower-color;
+        selected => { DlgAdSetup.option-changed(); }
+    }
+    ComboBox {
+        x: 101px; y: 158px; width: 94px; height: 27px;
+        model: DlgAdSetup.shadow-colors;
+        current-index <=> DlgAdSetup.shadow-color;
+        selected => { DlgAdSetup.option-changed(); }
+    }
+    DlgPanel { x: 6px; y: 208px; width: 73px; height: 21px; text: "Offsets"; }
+    DlgBox { x: 6px; y: 229px; width: 195px; height: 69px; }
+    DlgText { x: 13px; y: 239px; width: 83px; height: 18px; text: "Step"; font-size: 11px; horizontal-alignment: center; }
+    DlgTrackBar {
+        x: 14px; y: 256px; width: 81px; height: 24px;
+        enabled: DlgAdSetup.movement-enabled;
+        value: DlgAdSetup.move-speed;
+        changed-to(v) => { DlgAdSetup.speed-changed(v); }
+    }
+    DlgButton { x: 131px; y: 236px; width: 20px; height: 18px; text: "^"; enabled: DlgAdSetup.movement-enabled; clicked => { DlgAdSetup.move(0, -1); } }
+    DlgButton { x: 110px; y: 255px; width: 20px; height: 18px; text: "<"; enabled: DlgAdSetup.movement-enabled; clicked => { DlgAdSetup.move(-1, 0); } }
+    DlgButton { x: 131px; y: 255px; width: 20px; height: 18px; text: "*"; enabled: DlgAdSetup.movement-enabled; clicked => { DlgAdSetup.move-reset(); } }
+    DlgButton { x: 152px; y: 254px; width: 20px; height: 18px; text: ">"; enabled: DlgAdSetup.movement-enabled; clicked => { DlgAdSetup.move(1, 0); } }
+    DlgButton { x: 131px; y: 274px; width: 20px; height: 18px; text: "v"; enabled: DlgAdSetup.movement-enabled; clicked => { DlgAdSetup.move(0, 1); } }
+}

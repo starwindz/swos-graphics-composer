@@ -1,0 +1,102 @@
+// select_your_project, project_file_man and import_project.
+import { Theme, ModalFrame, GList, ListRow } from "../widgets.slint";
+import { DlgButton, DlgPanel, DlgFocus } from "common.slint";
+
+export global DlgSelectProject {
+    in property <bool> visible;
+    callback continue-project();
+    callback new-or-load-project();
+    callback close();
+}
+
+export component DlgSelectProjectForm inherits ModalFrame {
+    title: "Select your project";
+    frame-width: 634px;
+    frame-height: 267px;
+    close => { DlgSelectProject.close(); }
+    DlgFocus {}
+    DlgButton {
+        x: 48px; y: 32px; width: 537px; height: 80px;
+        text: " Continue the previous project";
+        bold: true;
+        font-size: 21px;
+        has-glyph: true;
+        glyph: @image-url("../images/dlg-continue-project.png");
+        clicked => { DlgSelectProject.continue-project(); }
+    }
+    DlgButton {
+        x: 48px; y: 147px; width: 537px; height: 80px;
+        text: " New or load project";
+        bold: true;
+        font-size: 21px;
+        has-glyph: true;
+        glyph: @image-url("../images/dlg-new-or-load-project.png");
+        clicked => { DlgSelectProject.new-or-load-project(); }
+    }
+}
+
+export global DlgProjects {
+    in property <bool> visible;
+    in property <[ListRow]> rows;
+    in-out property <int> current: -1;
+    in property <bool> cancel-enabled: true;
+    callback new-file();
+    callback rename-file();
+    callback save-as-file();
+    callback delete-file();
+    callback export-file();
+    callback import-file();
+    callback open-folder();
+    callback select();
+    callback cancel();
+    callback close();
+}
+
+export component DlgProjectsForm inherits ModalFrame {
+    title: "Project File Management";
+    frame-width: 492px;
+    frame-height: 457px;
+    close => { DlgProjects.close(); }
+    DlgPanel { x: 28px; y: 17px; width: 437px; height: 24px; text: "Project Files"; bold: true; font-size: 11px; }
+    list := GList {
+        x: 27px; y: 40px; width: 438px; height: 313px;
+        rows: DlgProjects.rows;
+        current <=> DlgProjects.current;
+        double-clicked(row) => { DlgProjects.select(); }
+        init => { self.take-focus(); self.reveal(); }
+    }
+    DlgButton { x: 109px; y: 359px; width: 60px; height: 22px; text: "New"; bold: true; clicked => { DlgProjects.new-file(); } }
+    DlgButton { x: 174px; y: 359px; width: 60px; height: 22px; text: "Rename"; bold: true; clicked => { DlgProjects.rename-file(); } }
+    DlgButton { x: 239px; y: 359px; width: 60px; height: 22px; text: "Save as"; bold: true; clicked => { DlgProjects.save-as-file(); } }
+    DlgButton { x: 303px; y: 359px; width: 60px; height: 22px; text: "Delete"; bold: true; clicked => { DlgProjects.delete-file(); } }
+    DlgButton { x: 108px; y: 386px; width: 60px; height: 22px; text: "Export"; bold: true; clicked => { DlgProjects.export-file(); } }
+    DlgButton { x: 174px; y: 386px; width: 60px; height: 22px; text: "Import"; bold: true; clicked => { DlgProjects.import-file(); } }
+    DlgButton { x: 240px; y: 386px; width: 123px; height: 22px; text: "Open Share Folder"; bold: true; font-size: 12px; clicked => { DlgProjects.open-folder(); } }
+    DlgButton { x: 135px; y: 420px; width: 74px; height: 22px; text: "Select"; clicked => { DlgProjects.select(); } }
+    DlgButton { x: 264px; y: 420px; width: 74px; height: 22px; text: "Cancel"; enabled: DlgProjects.cancel-enabled; clicked => { DlgProjects.cancel(); } }
+}
+
+export global DlgImport {
+    in property <bool> visible;
+    in property <[ListRow]> rows;
+    in-out property <int> current: -1;
+    callback import();
+    callback cancel();
+}
+
+export component DlgImportForm inherits ModalFrame {
+    title: "Import Project";
+    frame-width: 285px;
+    frame-height: 362px;
+    close => { DlgImport.cancel(); }
+    DlgPanel { x: 15px; y: 12px; width: 256px; height: 24px; text: "Exported Project Files"; font-size: 11px; }
+    GList {
+        x: 14px; y: 35px; width: 258px; height: 281px;
+        rows: DlgImport.rows;
+        current <=> DlgImport.current;
+        double-clicked(row) => { DlgImport.import(); }
+        init => { self.take-focus(); }
+    }
+    DlgButton { x: 50px; y: 328px; width: 81px; height: 22px; text: "Import"; bold: true; clicked => { DlgImport.import(); } }
+    DlgButton { x: 157px; y: 328px; width: 74px; height: 22px; text: "Cancel"; clicked => { DlgImport.cancel(); } }
+}

@@ -1,0 +1,56 @@
+// new_pf, rename_pf, save_as_pf, new_ss(_a), rename_ss(_a), save_as_ss(_a),
+// new_pl, rename_pl, save_as_pl: twelve forms with the same two layouts.
+import { Theme, ModalFrame, LineEdit } from "../widgets.slint";
+import { DlgBox, DlgButton, DlgText } from "common.slint";
+
+export global DlgName {
+    in property <bool> visible;
+    in property <string> title;
+    in property <string> group-caption;   // grpName.Caption
+    in property <bool> two-fields;        // rename / save as: "From" and "To"
+    in property <string> name-from;
+    in-out property <string> name-to;     // edtName / edtNameTo
+    callback ok();
+    callback cancel();
+    callback close();
+}
+
+export component DlgNameForm inherits ModalFrame {
+    title: DlgName.title;
+    frame-width: 434px;
+    frame-height: DlgName.two-fields ? 200px : 160px;
+    close => { DlgName.close(); }
+
+    DlgBox { x: 24px; y: 16px; width: 385px; height: DlgName.two-fields ? 121px : 81px; }
+    if DlgName.group-caption != "": Rectangle {
+        x: 32px;
+        y: 8px;
+        width: heading.preferred-width + 8px;
+        height: 16px;
+        background: Theme.window;
+        heading := DlgText { x: 4px; height: 100%; text: DlgName.group-caption; bold: true; }
+    }
+    if DlgName.two-fields: Rectangle {
+        x: 48px;
+        y: 38px;
+        width: 337px;
+        height: 27px;
+        background: #e4e4e4;
+        border-width: 1px;
+        border-color: Theme.border;
+        clip: true;
+        DlgText { x: 6px; width: parent.width - 12px; height: 100%; text: DlgName.name-from; color: Theme.text-dim; bold: true; }
+    }
+    if DlgName.two-fields: DlgText { x: 192px; y: 71px; width: 41px; height: 17px; text: "To"; bold: true; }
+    edit := LineEdit {
+        x: 48px;
+        y: DlgName.two-fields ? 94px : 46px;
+        width: 337px;
+        height: 29px;
+        text <=> DlgName.name-to;
+        accepted => { DlgName.ok(); }
+        init => { self.focus(); self.select-all(); }
+    }
+    DlgButton { x: 96px; y: DlgName.two-fields ? 152px : 112px; width: 105px; height: 30px; text: "OK"; clicked => { DlgName.ok(); } }
+    DlgButton { x: 232px; y: DlgName.two-fields ? 152px : 112px; width: 105px; height: 30px; text: "Cancel"; clicked => { DlgName.cancel(); } }
+}
