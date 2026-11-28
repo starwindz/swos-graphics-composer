@@ -13,6 +13,12 @@
 - **External Pixel Editor Integration**: Open pitch components and sprite sheets directly in GIMP, Usenti, or Photoshop and refresh changes back into the preview.
 - **Project & Publishing Workflow**: Organize graphics in `.prj` projects with import/export support, and build/publish finished `.dat` / `.blk` assets directly to your SWOS or DLC folder.
 
+## Introduction Video
+
+[![Watch the SWOS Graphics Composer introduction video](https://img.youtube.com/vi/CbLCTjTtr1o/hqdefault.jpg)](https://youtu.be/CbLCTjTtr1o)
+
+Watch the introduction video on YouTube: https://youtu.be/CbLCTjTtr1o
+
 ## Repository Structure
 
 - `src/` — C++20 / Slint / SDL3 port (Win64, MSVC), including `core/` (encoders and logic), `app/` (controllers and `.slint` UI), `platform/` (SDL3 + OpenGL host), and `tools/` (`gc-verify` output verifier).
