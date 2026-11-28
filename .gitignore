@@ -1,13 +1,13 @@
-# Release archive
-/swos-graphics-composer-beta-20240623-rev1.7z
+# Root files (keep only .gitattributes, .gitignore, and README.md)
+/*
+!/*/
+!/.gitattributes
+!/.gitignore
+!/README.md
 
-# Delphi build outputs (sprite-analysis / graphicsComposer)
-/sprite-analysis/*.dcu
-/sprite-analysis/graphicsComposer.exe
-
-# IDE files regenerated when the project is opened or built
-/sprite-analysis/graphicsComposer.identcache
-/sprite-analysis/graphicsComposer.dproj.local
+# Original Delphi project and runtime assets
+/sprite-analysis/
+/preview/
 
 # C++ port: build tree (executable and runtime data) and fetched SDKs
 /build/
